@@ -17,6 +17,9 @@ WORKDIR /app/backend
 COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app ./app
+# the gallery designs, made once here: a small server needs many minutes for them, and a free host wipes its disk on restart
+ENV KBP_DESIGN_CACHE=/app/backend/design_cache
+RUN KBP_NO_ENV_FILE=1 KBP_AI_PROVIDER=offline KBP_DATA_DIR=/tmp/build-data     python -c "from app.designs import TEMPLATES, gallery; n = len(gallery()); assert n == len(TEMPLATES), n; print(n, 'gallery designs made')"
 COPY --from=web /web/dist /app/frontend/dist
 RUN useradd --create-home planco && mkdir -p /data && chown planco /data
 USER planco

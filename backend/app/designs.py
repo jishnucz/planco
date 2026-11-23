@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import threading
 from functools import lru_cache
 from pathlib import Path
@@ -69,7 +70,8 @@ def design(design_id: str) -> dict | None:
     if t is None:
         return None
     from app import config
-    cache = config.DATA_DIR / "design_cache" / f"{design_id}-{_code_key()}.json"
+    # KBP_DESIGN_CACHE: designs made when the server image is built (a free host's disk is wiped on every restart)
+    cache = Path(os.environ.get("KBP_DESIGN_CACHE") or config.DATA_DIR / "design_cache") / f"{design_id}-{_code_key()}.json"
     try:  # generating all designs takes about a minute; keep them on disk between restarts
         return json.loads(cache.read_text(encoding="utf-8"))
     except (OSError, ValueError):
