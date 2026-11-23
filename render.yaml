@@ -1,0 +1,19 @@
+# Render blueprint: PlanCo on Render's free web service, its database on a free Neon Postgres.
+# Render: New > Blueprint > pick this repository. When asked, paste the Neon connection string as DATABASE_URL.
+services:
+  - type: web
+    name: planco
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL  # from Neon (Connection string, "postgresql://...sslmode=require"); kept secret by Render
+        sync: false
+      - key: KBP_NO_ENV_FILE  # a public copy never reads AI keys
+        value: "1"
+      - key: KBP_AI_PROVIDER  # the assistant runs offline: no paid AI calls
+        value: offline
+      - key: KBP_SEED_DEMO
+        value: "0"

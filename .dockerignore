@@ -1,0 +1,19 @@
+# Only the app's own code goes into the image: never client drawings, secrets, test data or local tools.
+examples/
+testing/
+docs/
+backend/.env
+backend/.venv/
+backend/data/
+backend/tests/
+**/__pycache__/
+**/*.pyc
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/e2e/
+frontend/public/models/car.glb
+.venv/
+.git/
+*.log

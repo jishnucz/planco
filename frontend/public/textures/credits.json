@@ -1,0 +1,38 @@
+{
+ "plaster": {
+  "asset": "beige_wall_001",
+  "source": "https://polyhaven.com/a/beige_wall_001",
+  "licence": "CC0 1.0",
+  "by": "Poly Haven"
+ },
+ "stone": {
+  "asset": "stone_wall",
+  "source": "https://polyhaven.com/a/stone_wall",
+  "licence": "CC0 1.0",
+  "by": "Poly Haven"
+ },
+ "rooftile": {
+  "asset": "clay_roof_tiles_02",
+  "source": "https://polyhaven.com/a/clay_roof_tiles_02",
+  "licence": "CC0 1.0",
+  "by": "Poly Haven"
+ },
+ "plank": {
+  "asset": "wood_floor",
+  "source": "https://polyhaven.com/a/wood_floor",
+  "licence": "CC0 1.0",
+  "by": "Poly Haven"
+ },
+ "grass": {
+  "asset": "leafy_grass",
+  "source": "https://polyhaven.com/a/leafy_grass",
+  "licence": "CC0 1.0",
+  "by": "Poly Haven"
+ },
+ "asphalt": {
+  "asset": "asphalt_02",
+  "source": "https://polyhaven.com/a/asphalt_02",
+  "licence": "CC0 1.0",
+  "by": "Poly Haven"
+ }
+}

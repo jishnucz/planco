@@ -1,0 +1,505 @@
+{
+  "ruleset_id": "kpbr-2019-a1",
+  "version": "0.2.0-draft",
+  "jurisdiction": "Kerala, India",
+  "notes": "Values marked 'source_checked' were compared with the official KPBR 2019 gazette text (https://lsgd.kerala.gov.in/wp-content/uploads/2024/08/KPBR-2019.pdf) on 28 October 2026. They still report 'requires_review', never 'pass': amendments after 2019 and local conditions must be confirmed by a registered professional, who then sets verification.status to 'verified' with their name and date. Values marked 'drafting_default' are not KPBR values. Yards, coverage and FSI were updated to the amendment rules of 29 October 2025 (S.R.O. 1240/2025 municipalities, S.R.O. 1241/2025 panchayats) on 22 November 2026.",
+  "rules": [
+    {
+      "id": "KBR-YARD-FRONT",
+      "title": "Front yard (open space towards the street)",
+      "category": "setbacks",
+      "check": "min_setback",
+      "params": {
+        "side": "front",
+        "min_m": 1.8,
+        "avg_m": 3.0,
+        "small_plot": {
+          "max_plot_m2": 125.0,
+          "max_builtup_m2": 200.0,
+          "min_m": 1.2,
+          "avg_m": 1.8
+        }
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ],
+        "max_height_m": 10.0
+      },
+      "source": {
+        "document": "Kerala Panchayat Building (Amendment) Rules, 2025: G.O.(P) No.54/2025/LSGD, S.R.O. No.1241/2025, dated 29 October 2025 (printed with the municipality amendment)",
+        "clause": "Rule 26(4), TABLE 4 row 1 (A1); row 2 small plots (gazette pp.130-131)",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/KBR2025.pdf"
+      },
+      "effective_date": "2025-10-29",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "checked_on": "2026-11-22",
+        "notes": "Minimum and average yards per TABLE 4 (average = yard area / its width). Small-plot values apply to plots up to 125 m2 with built-up area up to 200 m2. Provisos not modelled: a side or rear yard may go down to 0.5 m where that portion has no openings (buildings up to 10 m); houses up to 200 m2 and 8 m may abut a non-street boundary with the neighbour's written consent. Confirm with the current gazette and the local body; a registered professional sets status 'verified'."
+      }
+    },
+    {
+      "id": "KBR-YARD-REAR",
+      "title": "Rear yard",
+      "category": "setbacks",
+      "check": "min_setback",
+      "params": {
+        "side": "rear",
+        "min_m": 1.0,
+        "avg_m": 1.5,
+        "small_plot": {
+          "max_plot_m2": 125.0,
+          "max_builtup_m2": 200.0,
+          "min_m": 0.5,
+          "avg_m": 1.0
+        }
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ],
+        "max_height_m": 10.0
+      },
+      "source": {
+        "document": "Kerala Panchayat Building (Amendment) Rules, 2025: G.O.(P) No.54/2025/LSGD, S.R.O. No.1241/2025, dated 29 October 2025 (printed with the municipality amendment)",
+        "clause": "Rule 26(4), TABLE 4 row 1 (A1); row 2 small plots (gazette pp.130-131)",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/KBR2025.pdf"
+      },
+      "effective_date": "2025-10-29",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "checked_on": "2026-11-22",
+        "notes": "Minimum and average yards per TABLE 4 (average = yard area / its width). Small-plot values apply to plots up to 125 m2 with built-up area up to 200 m2. Provisos not modelled: a side or rear yard may go down to 0.5 m where that portion has no openings (buildings up to 10 m); houses up to 200 m2 and 8 m may abut a non-street boundary with the neighbour's written consent. Confirm with the current gazette and the local body; a registered professional sets status 'verified'."
+      }
+    },
+    {
+      "id": "KBR-YARD-SIDE-1",
+      "title": "Side yard (larger side)",
+      "category": "setbacks",
+      "check": "min_side_pair",
+      "params": {
+        "which": "larger",
+        "min_m": 1.0,
+        "small_plot": {
+          "max_plot_m2": 125.0,
+          "max_builtup_m2": 200.0,
+          "min_m": 0.6
+        }
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ],
+        "max_height_m": 10.0
+      },
+      "source": {
+        "document": "Kerala Panchayat Building (Amendment) Rules, 2025: G.O.(P) No.54/2025/LSGD, S.R.O. No.1241/2025, dated 29 October 2025 (printed with the municipality amendment)",
+        "clause": "Rule 26(4), TABLE 4 row 1 (A1); row 2 small plots (gazette pp.130-131)",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/KBR2025.pdf"
+      },
+      "effective_date": "2025-10-29",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "checked_on": "2026-11-22",
+        "notes": "Minimum and average yards per TABLE 4 (average = yard area / its width). Small-plot values apply to plots up to 125 m2 with built-up area up to 200 m2. Provisos not modelled: a side or rear yard may go down to 0.5 m where that portion has no openings (buildings up to 10 m); houses up to 200 m2 and 8 m may abut a non-street boundary with the neighbour's written consent. Confirm with the current gazette and the local body; a registered professional sets status 'verified'."
+      }
+    },
+    {
+      "id": "KBR-YARD-SIDE-2",
+      "title": "Side yard (smaller side)",
+      "category": "setbacks",
+      "check": "min_side_pair",
+      "params": {
+        "which": "smaller",
+        "min_m": 1.0,
+        "small_plot": {
+          "max_plot_m2": 125.0,
+          "max_builtup_m2": 200.0,
+          "min_m": 0.6
+        }
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ],
+        "max_height_m": 10.0
+      },
+      "source": {
+        "document": "Kerala Panchayat Building (Amendment) Rules, 2025: G.O.(P) No.54/2025/LSGD, S.R.O. No.1241/2025, dated 29 October 2025 (printed with the municipality amendment)",
+        "clause": "Rule 26(4), TABLE 4 row 1 (A1); row 2 small plots (gazette pp.130-131)",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/KBR2025.pdf"
+      },
+      "effective_date": "2025-10-29",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "checked_on": "2026-11-22",
+        "notes": "Minimum and average yards per TABLE 4 (average = yard area / its width). Small-plot values apply to plots up to 125 m2 with built-up area up to 200 m2. Provisos not modelled: a side or rear yard may go down to 0.5 m where that portion has no openings (buildings up to 10 m); houses up to 200 m2 and 8 m may abut a non-street boundary with the neighbour's written consent. Confirm with the current gazette and the local body; a registered professional sets status 'verified'."
+      }
+    },
+    {
+      "id": "KBR-COVERAGE",
+      "title": "Maximum plot coverage",
+      "category": "coverage",
+      "check": "max_coverage",
+      "params": {
+        "max_ratio": 0.65,
+        "category_ii": 0.6
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Panchayat Building (Amendment) Rules, 2025: G.O.(P) No.54/2025/LSGD, S.R.O. No.1241/2025, dated 29 October 2025 (printed with the municipality amendment)",
+        "clause": "Rule 27(2), TABLE 6 row 1 (gazette p.137)",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/KBR2025.pdf"
+      },
+      "effective_date": "2025-10-29",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "checked_on": "2026-11-22",
+        "notes": "Category I panchayats: coverage 65 %, FSI 3 (4 with additional fee); Category II: coverage 60 %, FSI 2.5. Set the panchayat's category on the plot; until then the stricter Category II value is checked. Confirm with the current gazette and the local body; a registered professional sets status 'verified'."
+      }
+    },
+    {
+      "id": "KBR-FAR",
+      "title": "Maximum floor area ratio (FAR)",
+      "category": "far",
+      "check": "max_far",
+      "params": {
+        "max_far": 3.0,
+        "category_ii": 2.5
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Panchayat Building (Amendment) Rules, 2025: G.O.(P) No.54/2025/LSGD, S.R.O. No.1241/2025, dated 29 October 2025 (printed with the municipality amendment)",
+        "clause": "Rule 27(2), TABLE 6 row 1 (gazette p.137)",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/KBR2025.pdf"
+      },
+      "effective_date": "2025-10-29",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "checked_on": "2026-11-22",
+        "notes": "Category I panchayats: coverage 65 %, FSI 3 (4 with additional fee); Category II: coverage 60 %, FSI 2.5. Set the panchayat's category on the plot; until then the stricter Category II value is checked. Confirm with the current gazette and the local body; a registered professional sets status 'verified'."
+      }
+    },
+    {
+      "id": "KBR-HEIGHT-APPLICABILITY",
+      "title": "Building height within the range these yard values assume",
+      "category": "height",
+      "check": "max_height",
+      "params": {
+        "max_m": 10.0
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Panchayat Building Rules, 2019 (as amended)",
+        "clause": "Additional yard requirements above the base height - to be confirmed",
+        "url": "https://dop.lsgkerala.gov.in/system/files/file_page/kerala-panchayat-building-rules-2019_1.pdf"
+      },
+      "effective_date": "to be confirmed (2019 rules, as amended)",
+      "verification": {
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Height is estimated as plinth + storey heights + 1.0 m parapet; roof form is not modelled."
+      }
+    },
+    {
+      "id": "KBR-HABITABLE-ROOM-SIZE",
+      "title": "Minimum habitable room area and width",
+      "category": "rooms",
+      "check": "habitable_room_size",
+      "params": {
+        "min_area_m2": 7.5,
+        "min_width_m": 2.4,
+        "room_types": [
+          "bedroom",
+          "living",
+          "dining",
+          "study"
+        ]
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Panchayat Building Rules, 2019 (G.O.(P) No.152/2019/LSGD, digitally signed gazette)",
+        "clause": "not found in KPBR 2019",
+        "url": "https://lsgd.kerala.gov.in/wp-content/uploads/2024/08/KPBR-2019.pdf"
+      },
+      "effective_date": "to be confirmed (2019 rules, as amended)",
+      "verification": {
+        "status": "drafting_default",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "No minimum habitable-room area was found in the KPBR 2019 text; 7.5 m2 / 2.4 m is a drafting default."
+      }
+    },
+    {
+      "id": "KBR-VENTILATION",
+      "title": "Window / ventilator area relative to floor area",
+      "category": "ventilation",
+      "check": "ventilation_ratio",
+      "params": {
+        "min_ratio": 0.1,
+        "room_types": [
+          "bedroom",
+          "living",
+          "dining",
+          "study",
+          "kitchen"
+        ]
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Panchayat Building Rules, 2019 (G.O.(P) No.152/2019/LSGD, digitally signed gazette)",
+        "clause": "Rule 41 (lighting and ventilation)",
+        "url": "https://lsgd.kerala.gov.in/wp-content/uploads/2024/08/KPBR-2019.pdf"
+      },
+      "effective_date": "to be confirmed (2019 rules, as amended)",
+      "verification": {
+        "status": "drafting_default",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Rule 41 requires 'sufficient' openings without a ratio; 10 % of floor area is a drafting default."
+      }
+    },
+    {
+      "id": "KBR-PARKING",
+      "title": "Off-street parking provision",
+      "category": "parking",
+      "check": "parking",
+      "params": {
+        "required_spaces": null
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Panchayat Building Rules, 2019 (G.O.(P) No.152/2019/LSGD, digitally signed gazette)",
+        "clause": "Rule 29 and Table 9 (Table 9 lists apartments / flats under Group A1)",
+        "url": "https://lsgd.kerala.gov.in/wp-content/uploads/2024/08/KPBR-2019.pdf"
+      },
+      "effective_date": "to be confirmed (2019 rules, as amended)",
+      "verification": {
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Table 9 counts are for apartments / flats. No count for a single-family house was found in the 2019 text; confirm with the Panchayat."
+      }
+    },
+    {
+      "id": "KBR-ACCESS",
+      "title": "Access road / street width recorded",
+      "category": "access",
+      "check": "access",
+      "params": {},
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Panchayat Building Rules, 2019 (as amended)",
+        "clause": "Access and street-distance provisions - to be confirmed",
+        "url": "https://dop.lsgkerala.gov.in/system/files/file_page/kerala-panchayat-building-rules-2019_1.pdf"
+      },
+      "effective_date": "to be confirmed (2019 rules, as amended)",
+      "verification": {
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Only checks that road side and width are recorded; street-type-specific distances are not modelled."
+      }
+    },
+    {
+      "id": "KPR-WELL-SEPTIC",
+      "title": "Distance between well and septic tank / soak pit / waste pit",
+      "category": "services",
+      "check": "service_distance",
+      "params": {
+        "from": "well",
+        "to": [
+          "septic_tank",
+          "soak_pit",
+          "waste_pit"
+        ],
+        "min_m": 7.5
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Panchayat Building Rules, 2019 (G.O.(P) No.152/2019/LSGD, digitally signed gazette)",
+        "clause": "Rule 75(2)(iv): no leach pit, soak pit, refuse pit, earth closet or septic tank within 7.5 m of an existing well",
+        "url": "https://lsgd.kerala.gov.in/wp-content/uploads/2024/08/KPBR-2019.pdf"
+      },
+      "effective_date": "to be confirmed (2019 rules, as amended)",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Value compared with the official gazette text on 28 October 2026.  Not a professional verification: amendments after 2019 (e.g. 2021-2025 amendment notifications) and local conditions must be confirmed."
+      }
+    },
+    {
+      "id": "KPR-WELL-BOUNDARY",
+      "title": "Distance of the well from the plot boundary",
+      "category": "services",
+      "check": "service_distance",
+      "params": {
+        "from": "well",
+        "to": "boundary",
+        "min_m": 1.2
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Panchayat Building Rules, 2019 (G.O.(P) No.152/2019/LSGD, digitally signed gazette)",
+        "clause": "Rule 75(2)(ii): wells 1.2 m from boundaries other than the street (street side: as for a building)",
+        "url": "https://lsgd.kerala.gov.in/wp-content/uploads/2024/08/KPBR-2019.pdf"
+      },
+      "effective_date": "to be confirmed (2019 rules, as amended)",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Value compared with the official gazette text on 28 October 2026.  Not a professional verification: amendments after 2019 (e.g. 2021-2025 amendment notifications) and local conditions must be confirmed."
+      }
+    },
+    {
+      "id": "KBR-PARKING-BAY",
+      "title": "Size of a parking space (car porch)",
+      "category": "parking",
+      "check": "parking_bay",
+      "params": {
+        "min_area_m2": 15.0,
+        "min_length_m": 5.5
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Panchayat Building Rules, 2019 (G.O.(P) No.152/2019/LSGD, digitally signed gazette)",
+        "clause": "Rule 29(1): each off-street car space not less than 15 m2, bay length not less than 5.5 m",
+        "url": "https://lsgd.kerala.gov.in/wp-content/uploads/2024/08/KPBR-2019.pdf"
+      },
+      "effective_date": "2019",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Value compared with the official gazette text on 28 October 2026. Checked against the car porch clear size. Not a professional verification: amendments after 2019 (e.g. 2021-2025 amendment notifications) and local conditions must be confirmed."
+      }
+    },
+    {
+      "id": "KPR-SEPTIC-BOUNDARY",
+      "title": "Distance of the septic tank from the plot boundary",
+      "category": "services",
+      "check": "service_distance",
+      "params": {
+        "from": "septic_tank",
+        "to": "boundary",
+        "min_m": 1.2
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Panchayat Building Rules, 2019 (G.O.(P) No.152/2019/LSGD, digitally signed gazette)",
+        "clause": "Rule 75(2)(iv): not within 1.2 m of the plot boundaries",
+        "url": "https://lsgd.kerala.gov.in/wp-content/uploads/2024/08/KPBR-2019.pdf"
+      },
+      "effective_date": "2019",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Value compared with the official gazette text on 28 October 2026.  Not a professional verification: amendments after 2019 (e.g. 2021-2025 amendment notifications) and local conditions must be confirmed."
+      }
+    },
+    {
+      "id": "KBR-BATH-SIZE",
+      "title": "Size of bathroom / toilet",
+      "category": "rooms",
+      "check": "habitable_room_size",
+      "params": {
+        "min_area_m2": 2.2,
+        "min_width_m": 1.1,
+        "room_types": [
+          "bath"
+        ]
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Panchayat Building Rules, 2019 (G.O.(P) No.152/2019/LSGD, digitally signed gazette)",
+        "clause": "Rule 34(1): combined bathroom and latrine not less than 2.2 m2 with one side not less than 1.1 m",
+        "url": "https://lsgd.kerala.gov.in/wp-content/uploads/2024/08/KPBR-2019.pdf"
+      },
+      "effective_date": "2019",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Value compared with the official gazette text on 28 October 2026. Separate bathroom 1.5 m2 (side 1.1 m) and latrine 1.1 m2 (side 1.0 m) are not distinguished here. Not a professional verification: amendments after 2019 (e.g. 2021-2025 amendment notifications) and local conditions must be confirmed."
+      }
+    }
+  ],
+  "not_implemented": [
+    "Distance from street boundary for notified / national / state highways and road-widening lines",
+    "Average versus minimum yard widths and relaxations for small plots",
+    "Coastal Regulation Zone, airport, railway, heritage, water-body and paddy/wetland restrictions",
+    "Rainwater harvesting, solar water heating and waste management provisions",
+    "Staircase width, riser and tread provisions",
+    "Accessibility provisions",
+    "Fire safety provisions (generally not applicable to small single-family dwellings - to be confirmed)",
+    "Projections (sunshades, portico, balconies) into yards",
+    "Any local special rules, master plan / detailed town planning scheme zoning",
+    "Staircase width / tread / riser (Rule 35(3): 1.2 m, 30 cm, 15 cm) - applicability to single-family houses to be confirmed; generated stairs use about 19 cm risers",
+    "Small-plot yard column (Table 4 column (3)) and Category II relaxations (Rule 49 / single-family up to 100 m2) - not applied automatically"
+  ],
+  "title": "Kerala Panchayat Building Rules 2019 as amended on 29 October 2025 - Group A1 residential (draft)"
+}

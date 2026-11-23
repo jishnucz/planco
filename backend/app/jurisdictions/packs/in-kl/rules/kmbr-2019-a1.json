@@ -1,0 +1,418 @@
+{
+  "ruleset_id": "kmbr-2019-a1",
+  "version": "0.1.0-draft",
+  "jurisdiction": "Kerala, India",
+  "notes": "DRAFT CONFIGURATION. Threshold values below were NOT verified against the official gazette text (the official PDFs could not be retrieved when this file was written). Every rule is marked unverified, so the engine reports 'requires_review' instead of pass/fail. A qualified professional must confirm each value, clause number and applicability against the current Kerala Municipality Building Rules, 2019 (with amendments), then set verification.status to 'verified' with their name and date. Yards, coverage and FSI were updated to the amendment rules of 29 October 2025 (S.R.O. 1240/2025 municipalities, S.R.O. 1241/2025 panchayats) on 22 November 2026.",
+  "rules": [
+    {
+      "id": "KBR-YARD-FRONT",
+      "title": "Front yard (open space towards the street)",
+      "category": "setbacks",
+      "check": "min_setback",
+      "params": {
+        "side": "front",
+        "min_m": 1.8,
+        "avg_m": 3.0,
+        "small_plot": {
+          "max_plot_m2": 125.0,
+          "max_builtup_m2": 200.0,
+          "min_m": 1.2,
+          "avg_m": 1.8
+        }
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ],
+        "max_height_m": 10.0
+      },
+      "source": {
+        "document": "Kerala Municipality Building (Amendment) Rules, 2025: G.O.(P) No.53/2025/LSGD, S.R.O. No.1240/2025, Kerala Gazette Extraordinary No.3808 dated 29 October 2025",
+        "clause": "Rule 26(4), TABLE 4 row 1 (A1); row 2 small plots (gazette pp.34-37)",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/KBR2025.pdf"
+      },
+      "effective_date": "2025-10-29",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "checked_on": "2026-11-22",
+        "notes": "Minimum and average yards per TABLE 4 (average = yard area / its width). Small-plot values apply to plots up to 125 m2 with built-up area up to 200 m2. Provisos not modelled: a side or rear yard may go down to 0.5 m where that portion has no openings (buildings up to 10 m); houses up to 200 m2 and 8 m may abut a non-street boundary with the neighbour's written consent. Confirm with the current gazette and the local body; a registered professional sets status 'verified'."
+      }
+    },
+    {
+      "id": "KBR-YARD-REAR",
+      "title": "Rear yard",
+      "category": "setbacks",
+      "check": "min_setback",
+      "params": {
+        "side": "rear",
+        "min_m": 1.0,
+        "avg_m": 1.5,
+        "small_plot": {
+          "max_plot_m2": 125.0,
+          "max_builtup_m2": 200.0,
+          "min_m": 0.5,
+          "avg_m": 1.0
+        }
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ],
+        "max_height_m": 10.0
+      },
+      "source": {
+        "document": "Kerala Municipality Building (Amendment) Rules, 2025: G.O.(P) No.53/2025/LSGD, S.R.O. No.1240/2025, Kerala Gazette Extraordinary No.3808 dated 29 October 2025",
+        "clause": "Rule 26(4), TABLE 4 row 1 (A1); row 2 small plots (gazette pp.34-37)",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/KBR2025.pdf"
+      },
+      "effective_date": "2025-10-29",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "checked_on": "2026-11-22",
+        "notes": "Minimum and average yards per TABLE 4 (average = yard area / its width). Small-plot values apply to plots up to 125 m2 with built-up area up to 200 m2. Provisos not modelled: a side or rear yard may go down to 0.5 m where that portion has no openings (buildings up to 10 m); houses up to 200 m2 and 8 m may abut a non-street boundary with the neighbour's written consent. Confirm with the current gazette and the local body; a registered professional sets status 'verified'."
+      }
+    },
+    {
+      "id": "KBR-YARD-SIDE-1",
+      "title": "Side yard (larger side)",
+      "category": "setbacks",
+      "check": "min_side_pair",
+      "params": {
+        "which": "larger",
+        "min_m": 1.0,
+        "small_plot": {
+          "max_plot_m2": 125.0,
+          "max_builtup_m2": 200.0,
+          "min_m": 0.6
+        }
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ],
+        "max_height_m": 10.0
+      },
+      "source": {
+        "document": "Kerala Municipality Building (Amendment) Rules, 2025: G.O.(P) No.53/2025/LSGD, S.R.O. No.1240/2025, Kerala Gazette Extraordinary No.3808 dated 29 October 2025",
+        "clause": "Rule 26(4), TABLE 4 row 1 (A1); row 2 small plots (gazette pp.34-37)",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/KBR2025.pdf"
+      },
+      "effective_date": "2025-10-29",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "checked_on": "2026-11-22",
+        "notes": "Minimum and average yards per TABLE 4 (average = yard area / its width). Small-plot values apply to plots up to 125 m2 with built-up area up to 200 m2. Provisos not modelled: a side or rear yard may go down to 0.5 m where that portion has no openings (buildings up to 10 m); houses up to 200 m2 and 8 m may abut a non-street boundary with the neighbour's written consent. Confirm with the current gazette and the local body; a registered professional sets status 'verified'."
+      }
+    },
+    {
+      "id": "KBR-YARD-SIDE-2",
+      "title": "Side yard (smaller side)",
+      "category": "setbacks",
+      "check": "min_side_pair",
+      "params": {
+        "which": "smaller",
+        "min_m": 1.0,
+        "small_plot": {
+          "max_plot_m2": 125.0,
+          "max_builtup_m2": 200.0,
+          "min_m": 0.6
+        }
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ],
+        "max_height_m": 10.0
+      },
+      "source": {
+        "document": "Kerala Municipality Building (Amendment) Rules, 2025: G.O.(P) No.53/2025/LSGD, S.R.O. No.1240/2025, Kerala Gazette Extraordinary No.3808 dated 29 October 2025",
+        "clause": "Rule 26(4), TABLE 4 row 1 (A1); row 2 small plots (gazette pp.34-37)",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/KBR2025.pdf"
+      },
+      "effective_date": "2025-10-29",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "checked_on": "2026-11-22",
+        "notes": "Minimum and average yards per TABLE 4 (average = yard area / its width). Small-plot values apply to plots up to 125 m2 with built-up area up to 200 m2. Provisos not modelled: a side or rear yard may go down to 0.5 m where that portion has no openings (buildings up to 10 m); houses up to 200 m2 and 8 m may abut a non-street boundary with the neighbour's written consent. Confirm with the current gazette and the local body; a registered professional sets status 'verified'."
+      }
+    },
+    {
+      "id": "KBR-COVERAGE",
+      "title": "Maximum plot coverage",
+      "category": "coverage",
+      "check": "max_coverage",
+      "params": {
+        "max_ratio": 0.65
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Municipality Building (Amendment) Rules, 2025: G.O.(P) No.53/2025/LSGD, S.R.O. No.1240/2025, Kerala Gazette Extraordinary No.3808 dated 29 October 2025",
+        "clause": "Rule 27(2), TABLE 6 row 1 (gazette p.41)",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/KBR2025.pdf"
+      },
+      "effective_date": "2025-10-29",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "checked_on": "2026-11-22",
+        "notes": "FSI 3 without additional fee; 4 with Rs 5000 / m2 and 6 with Rs 7500 / m2 for the additional area. Confirm with the current gazette and the local body; a registered professional sets status 'verified'."
+      }
+    },
+    {
+      "id": "KBR-FAR",
+      "title": "Maximum floor area ratio (FAR)",
+      "category": "far",
+      "check": "max_far",
+      "params": {
+        "max_far": 3.0
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Municipality Building (Amendment) Rules, 2025: G.O.(P) No.53/2025/LSGD, S.R.O. No.1240/2025, Kerala Gazette Extraordinary No.3808 dated 29 October 2025",
+        "clause": "Rule 27(2), TABLE 6 row 1 (gazette p.41)",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/KBR2025.pdf"
+      },
+      "effective_date": "2025-10-29",
+      "verification": {
+        "status": "source_checked",
+        "verified_by": "",
+        "verified_on": "",
+        "checked_on": "2026-11-22",
+        "notes": "FSI 3 without additional fee; 4 with Rs 5000 / m2 and 6 with Rs 7500 / m2 for the additional area. Confirm with the current gazette and the local body; a registered professional sets status 'verified'."
+      }
+    },
+    {
+      "id": "KBR-HEIGHT-APPLICABILITY",
+      "title": "Building height within the range these yard values assume",
+      "category": "height",
+      "check": "max_height",
+      "params": {
+        "max_m": 10.0
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Municipality Building Rules, 2019 (as amended)",
+        "clause": "Additional yard requirements above the base height - to be confirmed",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/2019_kmbr.pdf"
+      },
+      "effective_date": "to be confirmed (2019 rules, as amended)",
+      "verification": {
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Height is estimated as plinth + storey heights + 1.0 m parapet; roof form is not modelled."
+      }
+    },
+    {
+      "id": "KBR-HABITABLE-ROOM-SIZE",
+      "title": "Minimum habitable room area and width",
+      "category": "rooms",
+      "check": "habitable_room_size",
+      "params": {
+        "min_area_m2": 7.5,
+        "min_width_m": 2.4,
+        "room_types": [
+          "bedroom",
+          "living",
+          "dining",
+          "study"
+        ]
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Municipality Building Rules, 2019 (as amended)",
+        "clause": "Habitable room size provisions - clause and values to be confirmed",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/2019_kmbr.pdf"
+      },
+      "effective_date": "to be confirmed (2019 rules, as amended)",
+      "verification": {
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Draft values."
+      }
+    },
+    {
+      "id": "KBR-VENTILATION",
+      "title": "Window / ventilator area relative to floor area",
+      "category": "ventilation",
+      "check": "ventilation_ratio",
+      "params": {
+        "min_ratio": 0.1,
+        "room_types": [
+          "bedroom",
+          "living",
+          "dining",
+          "study",
+          "kitchen"
+        ]
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Municipality Building Rules, 2019 (as amended)",
+        "clause": "Lighting and ventilation provisions - clause and ratio to be confirmed",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/2019_kmbr.pdf"
+      },
+      "effective_date": "to be confirmed (2019 rules, as amended)",
+      "verification": {
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Draft ratio; only openings on exterior walls are counted."
+      }
+    },
+    {
+      "id": "KBR-PARKING",
+      "title": "Off-street parking provision",
+      "category": "parking",
+      "check": "parking",
+      "params": {
+        "required_spaces": null
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Municipality Building Rules, 2019 (as amended)",
+        "clause": "Parking requirements by floor area - not configured",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/2019_kmbr.pdf"
+      },
+      "effective_date": "to be confirmed (2019 rules, as amended)",
+      "verification": {
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Requirement depends on floor area thresholds; intentionally not configured."
+      }
+    },
+    {
+      "id": "KBR-ACCESS",
+      "title": "Access road / street width recorded",
+      "category": "access",
+      "check": "access",
+      "params": {},
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Municipality Building Rules, 2019 (as amended)",
+        "clause": "Access and street-distance provisions - to be confirmed",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/2019_kmbr.pdf"
+      },
+      "effective_date": "to be confirmed (2019 rules, as amended)",
+      "verification": {
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Only checks that road side and width are recorded; street-type-specific distances are not modelled."
+      }
+    },
+    {
+      "id": "KBR-WELL-SEPTIC",
+      "title": "Distance between well and septic tank / soak pit / waste pit",
+      "category": "services",
+      "check": "service_distance",
+      "params": {
+        "from": "well",
+        "to": [
+          "septic_tank",
+          "soak_pit",
+          "waste_pit"
+        ],
+        "min_m": 7.5
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Municipality Building Rules, 2019 (as amended)",
+        "clause": "Wells / septic tanks - clause number to be confirmed",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/2019_kmbr.pdf"
+      },
+      "effective_date": "to be confirmed (2019 rules, as amended)",
+      "verification": {
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Draft value commonly quoted for Kerala; clause, measurement method (edge or centre) and any relaxations to be confirmed."
+      }
+    },
+    {
+      "id": "KBR-WELL-BOUNDARY",
+      "title": "Distance of the well from the plot boundary",
+      "category": "services",
+      "check": "service_distance",
+      "params": {
+        "from": "well",
+        "to": "boundary",
+        "min_m": 1.2
+      },
+      "applicability": {
+        "occupancy": [
+          "A1"
+        ]
+      },
+      "source": {
+        "document": "Kerala Municipality Building Rules, 2019 (as amended)",
+        "clause": "Wells / septic tanks - clause number to be confirmed",
+        "url": "https://buildingpermit.lsgkerala.gov.in/Content/Rules/2019_kmbr.pdf"
+      },
+      "effective_date": "to be confirmed (2019 rules, as amended)",
+      "verification": {
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": "",
+        "notes": "Draft value; to be confirmed against the rules, including whether it applies to all boundaries."
+      }
+    }
+  ],
+  "not_implemented": [
+    "Distance from street boundary for notified / national / state highways and road-widening lines",
+    "Average versus minimum yard widths and relaxations for small plots",
+    "Coastal Regulation Zone, airport, railway, heritage, water-body and paddy/wetland restrictions",
+    "Well-to-septic-tank / soak-pit separation distances",
+    "Rainwater harvesting, solar water heating and waste management provisions",
+    "Staircase width, riser and tread provisions",
+    "Bathroom / WC minimum sizes and ventilation",
+    "Accessibility provisions",
+    "Fire safety provisions (generally not applicable to small single-family dwellings - to be confirmed)",
+    "Projections (sunshades, portico, balconies) into yards",
+    "Any local special rules, master plan / detailed town planning scheme zoning"
+  ],
+  "title": "Kerala Municipality Building Rules 2019 as amended on 29 October 2025 - Group A1 residential (draft)"
+}

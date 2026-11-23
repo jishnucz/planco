@@ -1,0 +1,11 @@
+{
+  "ruleset_id": "tncdbr-2019-a1",
+  "title": "Tamil Nadu residential rules (not configured)",
+  "version": "0.0.0-skeleton",
+  "jurisdiction": "Tamil Nadu, India",
+  "notes": "No rules are configured for this jurisdiction yet. Add rule entries (same format as the Kerala rule sets) after verifying values against the official text, e.g. the Tamil Nadu Combined Development and Building Rules (name and edition to be confirmed).",
+  "rules": [],
+  "not_implemented": [
+    "All Tamil Nadu building-rule checks (setbacks, coverage, FAR, height, parking, room sizes, ventilation)"
+  ]
+}

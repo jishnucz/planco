@@ -1,0 +1,15 @@
+# SITE_ADDRESS is the public name, e.g. planco.example.in (a domain pointing at this server) or, before a domain is bought,
+# <server-ip-with-dashes>.sslip.io (e.g. 34-93-10-20.sslip.io). Caddy gets the HTTPS certificate for it automatically.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	request_body {
+		max_size 25MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	reverse_proxy app:8000
+}

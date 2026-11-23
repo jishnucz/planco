@@ -1,0 +1,28 @@
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+backend/data/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+
+# Real client drawings contain personal data - keep them out of version control
+examples/
+
+# Secrets
+backend/.env
+# local only: third-party reference drawings, test data and results, research notes, tool settings
+testing/
+docs/
+.claude/
+.venv/
+*.zip
+# no licence known for this model: the public app draws its own car instead (see frontend/public/models/LICENSE.txt)
+frontend/public/models/car.glb
+
+# TypeScript build cache
+*.tsbuildinfo

@@ -1,0 +1,181 @@
+{
+  "code": "IN-KL",
+  "name": "Kerala",
+  "country": "IN",
+  "status": "draft",
+  "status_note": "Drawing conventions follow common Kerala permit drawings (single A3 sheet: plan, elevation, section at 1:100, site plan at 1:200, title / applicant / joinery / area tables, signature boxes). Rule values and submission requirements are unverified and must be confirmed from official sources.",
+  "local_bodies": [
+    {
+      "id": "panchayat",
+      "label": "Grama Panchayat",
+      "title_suffix": "GRAMA PANCHAYATH",
+      "ruleset": "kpbr-2019-a1"
+    },
+    {
+      "id": "municipality",
+      "label": "Municipality",
+      "title_suffix": "MUNICIPALITY",
+      "ruleset": "kmbr-2019-a1"
+    },
+    {
+      "id": "corporation",
+      "label": "Municipal Corporation",
+      "title_suffix": "MUNICIPAL CORPORATION",
+      "ruleset": "kmbr-2019-a1"
+    }
+  ],
+  "districts": [
+    "Thiruvananthapuram",
+    "Kollam",
+    "Pathanamthitta",
+    "Alappuzha",
+    "Kottayam",
+    "Idukki",
+    "Ernakulam",
+    "Thrissur",
+    "Palakkad",
+    "Malappuram",
+    "Kozhikode",
+    "Wayanad",
+    "Kannur",
+    "Kasaragod"
+  ],
+  "subdivision_label": "Taluk",
+  "parcel_fields": [
+    {
+      "key": "survey_number",
+      "label": "Re-survey / Survey No.",
+      "title_prefix": "RE SY. No."
+    },
+    {
+      "key": "block_number",
+      "label": "Block No.",
+      "title_prefix": "BLOCK No."
+    },
+    {
+      "key": "thandaper_number",
+      "label": "Thandaper (TP) No.",
+      "title_prefix": "TP No."
+    }
+  ],
+  "defaults": {
+    "display_units": "m",
+    "dimension_style": "faces",
+    "exterior_wall_mm": 230,
+    "interior_wall_mm": 115,
+    "floor_height_mm": 3000,
+    "dxf_units": "m"
+  },
+  "drawing": {
+    "sheet": "A3",
+    "plan_scale": 100,
+    "site_scale": 200,
+    "title_template": "PLAN, ELEVATION, SECTION AND SITE PLAN SHOWING THE {proposal}{parcel}{village}{local_body}{taluk_district}",
+    "title_parts": {
+      "parcel": " IN {parcel}",
+      "village": " AT {village} VILLAGE",
+      "local_body": " AND {local_body_name} {local_body_suffix}",
+      "taluk_district": ", {taluk} TALUK & {district} DIST."
+    },
+    "notes": [
+      "ALL DIMENSIONS ARE IN METRES UNLESS OTHERWISE STATED.",
+      "PLAN: 1:100. SITE PLAN: 1:200.",
+      "WALL DIMENSIONS ARE GIVEN AS WALL THICKNESS AND CLEAR SIZES."
+    ],
+    "certificate": "CERTIFICATE (APPENDIX J1): CERTIFIED THAT (I) THE PLOT BOUNDARIES, MEASUREMENTS AND OTHER DETAILS SHOWN IN THE SITE PLAN ARE CORRECT, (II) THE DRAWINGS ARE IN CONFORMITY WITH THE MASTER PLAN / DETAILED TOWN PLANNING SCHEME / INTERIM DEVELOPMENT ORDER AS APPLICABLE UNDER THE KERALA TOWN AND COUNTRY PLANNING ACT 2016 AND (III) THE DRAWINGS ARE IN CONFORMITY WITH THE {rules} AND OTHER APPLICABLE STATUTES. SIGNATURE, NAME, REG. NO. AND ADDRESS OF THE REGISTERED ENGINEER / LICENSEE BELOW.",
+    "signatures": [
+      "SIGNATURE OF APPLICANT",
+      "SIGNATURE OF ENGINEER / LICENSEE"
+    ]
+  },
+  "submission": {
+    "portal": "K-SMART",
+    "url": "https://ksmart.lsgkerala.gov.in",
+    "verified": false,
+    "note": "Building permit applications for local bodies in Kerala are processed through K-SMART. File formats, sheet requirements, attachments and signing rules have NOT been verified by this tool; confirm them with the local body / official K-SMART guidance before applying. This tool does not submit anything.",
+    "commonly_requested": [
+      "Building plan, site plan, service plan and key map, signed by the owner and the registered engineer / licensee",
+      "Title deed (copy) for the plot",
+      "Latest land / building tax receipt",
+      "Possession certificate from the Village Office",
+      "Applicant identity details",
+      "Any NOCs required for the site (e.g. near highways, railways, airports, heritage or water bodies)"
+    ],
+    "commonly_requested_note": "Items listed in published K-SMART / LSGD guidance and seen in practice - not an official list; file formats and size limits for upload are not verified. Confirm with the local body.",
+    "routes": {
+      "panchayat_low_risk": {
+        "label": "Grama Panchayat - low-risk house, self-certified permit (KPBR 2019)",
+        "form": "Appendix A1A",
+        "timeline": "same day (acknowledgement deemed to be the permit); no inspection",
+        "source": "K-SMART 'Know Your Approval' (cdn.ksmart.lsgkerala.gov.in/business-facilitation/KnowYourApproval.pdf), service 8, p.66",
+        "checklist": [
+          "Application in Appendix A1A (filled on K-SMART; values in application_details.txt)",
+          "Land documents: deed, land tax receipt, possession certificate",
+          "Certificate of registration and empanelment of the engineer / architect / building designer / supervisor",
+          "Details of court cases, if any, pertaining to the land",
+          "Plans, drawings and statement (this package)"
+        ]
+      },
+      "panchayat": {
+        "label": "Grama Panchayat - building permit (KPBR 2019)",
+        "form": "Appendix A1",
+        "timeline": "15 days; field inspection by the Secretary or an authorised officer",
+        "source": "K-SMART 'Know Your Approval' (cdn.ksmart.lsgkerala.gov.in/business-facilitation/KnowYourApproval.pdf), service 9, p.79",
+        "checklist": [
+          "Application in Appendix A1",
+          "Land documents: deed, land tax receipt, possession certificate",
+          "Certificate of registration of the engineer / architect / building designer / supervisor",
+          "Details of court cases, if any, pertaining to the land",
+          "NOCs / concurrences / clearances as the case may be",
+          "Plans, drawings and statement (this package)"
+        ]
+      },
+      "municipality": {
+        "label": "Municipality / Corporation - building permit (KMBR 2019)",
+        "form": "Appendix A1",
+        "timeline": "15 days; inspection by the Secretary or an authorised officer",
+        "source": "K-SMART 'Know Your Approval' (cdn.ksmart.lsgkerala.gov.in/business-facilitation/KnowYourApproval.pdf), service 9 (urban), p.169",
+        "checklist": [
+          "Application in Appendix A1",
+          "Land deed",
+          "Land tax receipt",
+          "Possession certificate",
+          "Site plan (this package)",
+          "Service plan (site plan shows the well, septic tank, soak pit, waste pit and rainwater pit when added, with the drainage, rainwater and electric lines)",
+          "Key map (not generated - attach)",
+          "Location sketch (not generated - attach)",
+          "Certificate of the building firm / engineer / architect / supervisor",
+          "NOC / clearances (Pollution Control Board, Fire, District Medical Officer, Town Planning) if applicable"
+        ]
+      },
+      "municipality_low_risk": {
+        "label": "Municipality / Corporation - low-risk house, self-certified permit (KMBR 2019 as amended 29.10.2025)",
+        "form": "Self-certified application with the Appendix J1 certificate (choose the low-risk / self-certified option on K-SMART)",
+        "timeline": "acknowledgement certificate from the Secretary, deemed to be the permit",
+        "source": "KMBR 2019 rule 4(2) and rule 2(1)(bna) as amended by S.R.O. No.1240/2025 (G.O.(P) No.53/2025/LSGD, 29.10.2025)",
+        "checklist": [
+          "Application in Appendix A1",
+          "Land deed",
+          "Land tax receipt",
+          "Possession certificate",
+          "Site plan (this package)",
+          "Service plan (site plan shows the well, septic tank, soak pit, waste pit and rainwater pit when added, with the drainage, rainwater and electric lines)",
+          "Key map (not generated - attach)",
+          "Location sketch (not generated - attach)",
+          "Certificate of the building firm / engineer / architect / supervisor",
+          "NOC / clearances (Pollution Control Board, Fire, District Medical Officer, Town Planning) if applicable"
+        ]
+      }
+    },
+    "low_risk": {
+      "max_builtup_m2": 300.0,
+      "max_floors": 2,
+      "verified": true,
+      "source": "KPBR 2019 rule 2(1)(bna) as substituted by G.O.(P) No.54/2025/LSGD dated 29.10.2025: residential A1 buildings with built-up area less than 300 sq m and limited to two storeys excluding basement (no height limit). Municipalities: KMBR 2019 rule 2(1)(bna) and rule 4(2) as amended by G.O.(P) No.53/2025/LSGD (S.R.O. 1240/2025), the same limits."
+    },
+    "after_permit": [
+      "Plinth level: report in Appendix P with signed plans and a dated photo of the plinth (K-SMART 'Know Your Approval' (cdn.ksmart.lsgkerala.gov.in/business-facilitation/KnowYourApproval.pdf), service 10, p.92)",
+      "Completion: completion report in Appendix E1 with the completion plan, for the occupancy certificate (K-SMART 'Know Your Approval' (cdn.ksmart.lsgkerala.gov.in/business-facilitation/KnowYourApproval.pdf), service 11, p.95)"
+    ]
+  }
+}

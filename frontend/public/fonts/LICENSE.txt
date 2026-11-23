@@ -1,0 +1,2 @@
+Inter (Rasmus Andersson), Noto Sans Malayalam (Google), JetBrains Mono (JetBrains): SIL Open Font License 1.1, https://openfontlicense.org
+Downloaded from Google Fonts and served from this app so the interface looks the same with or without an internet connection.

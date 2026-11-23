@@ -1,0 +1,16 @@
+{
+  "name": "PlanCo: house plans, drawings and permit checks",
+  "short_name": "PlanCo",
+  "description": "Your house plan, checked before it goes for approval. Plan, building rule checks, 3D and the drawings for your engineer to sign.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf9f6",
+  "theme_color": "#faf9f6",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

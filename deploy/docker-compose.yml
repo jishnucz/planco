@@ -1,0 +1,34 @@
+# PlanCo on one server: the app, and Caddy in front of it for HTTPS (certificates are fetched and renewed automatically).
+# On the server: put this folder next to the image (or build it), write .env (see .env.example), then `docker compose up -d`.
+services:
+  app:
+    image: planco:latest
+    build: ..
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      KBP_DATA_DIR: /data
+    volumes:
+      - planco-data:/data          # database, uploads, exports: keep and back up this volume
+    expose:
+      - "8000"
+  caddy:
+    image: caddy:2.8
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:  # fixed names, so backup.sh finds them whatever this folder is called
+  planco-data:
+    name: planco-data
+  caddy-data:
+    name: planco-caddy-data
+  caddy-config:
+    name: planco-caddy-config

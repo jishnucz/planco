@@ -1,0 +1,48 @@
+{
+  "code": "IN-TN",
+  "name": "Tamil Nadu",
+  "country": "IN",
+  "status": "skeleton",
+  "status_note": "Skeleton pack showing how a new state is added. Local body types and the rule-set reference are placeholders to be completed and verified by someone who knows the Tamil Nadu permit process; no rule values are configured, so every rule check reports 'needs information'.",
+  "local_bodies": [
+    {"id": "village_panchayat", "label": "Village Panchayat", "title_suffix": "VILLAGE PANCHAYAT", "ruleset": "tncdbr-2019-a1"},
+    {"id": "town_panchayat", "label": "Town Panchayat", "title_suffix": "TOWN PANCHAYAT", "ruleset": "tncdbr-2019-a1"},
+    {"id": "municipality", "label": "Municipality", "title_suffix": "MUNICIPALITY", "ruleset": "tncdbr-2019-a1"},
+    {"id": "corporation", "label": "Municipal Corporation", "title_suffix": "CORPORATION", "ruleset": "tncdbr-2019-a1"}
+  ],
+  "districts": [],
+  "subdivision_label": "Taluk",
+  "parcel_fields": [
+    {"key": "survey_number", "label": "Survey No.", "title_prefix": "S.F. No."}
+  ],
+  "defaults": {
+    "display_units": "m",
+    "dimension_style": "faces",
+    "exterior_wall_mm": 230,
+    "interior_wall_mm": 115,
+    "floor_height_mm": 3000,
+    "dxf_units": "m"
+  },
+  "drawing": {
+    "sheet": "A3",
+    "plan_scale": 100,
+    "site_scale": 200,
+    "title_template": "PLAN SHOWING THE {proposal}{parcel}{village}{local_body}{taluk_district}",
+    "title_parts": {
+      "parcel": " IN {parcel}",
+      "village": ", {village} VILLAGE",
+      "local_body": ", {local_body_name} {local_body_suffix}",
+      "taluk_district": ", {taluk} TALUK, {district} DISTRICT."
+    },
+    "notes": ["ALL DIMENSIONS ARE IN METRES UNLESS OTHERWISE STATED."],
+    "signatures": ["SIGNATURE OF APPLICANT", "SIGNATURE OF REGISTERED PROFESSIONAL"]
+  },
+  "submission": {
+    "portal": null,
+    "url": null,
+    "verified": false,
+    "note": "Submission workflow not configured for this state.",
+    "commonly_requested": [],
+    "commonly_requested_note": ""
+  }
+}
