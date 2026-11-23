@@ -44,3 +44,13 @@ def test_hosted_postgres_addresses_use_the_installed_driver():
     from app.storage.db import make_engine
     for url in ("postgres://u:p@db.example.com/planco?sslmode=require", "postgresql://u:p@db.example.com/planco"):
         assert make_engine(url).url.drivername == "postgresql+psycopg"
+
+
+def test_neon_pooled_addresses_turn_off_prepared_statements(monkeypatch):
+    from app.storage import db as dbm
+    seen = {}
+    monkeypatch.setattr(dbm, "create_engine", lambda url, **kw: seen.setdefault(str(url).split("@")[-1], kw))
+    dbm.make_engine("postgresql://u:p@ep-x-123-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require")
+    dbm.make_engine("postgresql://u:p@ep-x-123.ap-southeast-1.aws.neon.tech/neondb?sslmode=require")
+    pooled, direct = seen.values()
+    assert pooled["connect_args"] == {"prepare_threshold": None} and direct["connect_args"] == {}

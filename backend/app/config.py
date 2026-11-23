@@ -26,6 +26,7 @@ if os.environ.get("KBP_NO_ENV_FILE") != "1":  # a public copy (showroom) runs wi
 _OWNER_DATA = BASE_DIR.parent / "testing" / "rundata"
 DATA_DIR = Path(os.environ.get("KBP_DATA_DIR") or (_OWNER_DATA if (_OWNER_DATA / "app.db").exists() else BASE_DIR / "data"))
 DATABASE_URL = os.environ.get("DATABASE_URL", f"sqlite:///{(DATA_DIR / 'app.db').as_posix()}")
+DATABASE_URL_UNPOOLED = os.environ.get("DATABASE_URL_UNPOOLED", "")  # Neon's direct connection: used for creating / upgrading tables
 STORAGE_DIR = Path(os.environ.get("KBP_STORAGE_DIR", DATA_DIR / "artifacts"))
 ANTHROPIC_MODEL = os.environ.get("KBP_ANTHROPIC_MODEL", "claude-opus-5-5")
 AI_PROVIDER = os.environ.get("KBP_AI_PROVIDER", "auto")  # auto | anthropic | offline

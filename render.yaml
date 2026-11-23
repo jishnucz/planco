@@ -9,7 +9,9 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
-      - key: DATABASE_URL  # from Neon (Connection string, "postgresql://...sslmode=require"); kept secret by Render
+      - key: DATABASE_URL  # from Neon: the pooled connection string (host ends in -pooler); kept secret by Render
+        sync: false
+      - key: DATABASE_URL_UNPOOLED  # from Neon: the direct connection string, used only to create / upgrade the tables
         sync: false
       - key: KBP_NO_ENV_FILE  # a public copy never reads AI keys
         value: "1"

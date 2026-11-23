@@ -168,7 +168,9 @@ def make_engine(url: str | None = None):
         return engine
     if url.startswith(("postgres://", "postgresql://")):  # hosted Postgres (e.g. Neon) gives this form: use the psycopg 3 driver
         url = "postgresql+psycopg://" + url.split("://", 1)[1]
-    return create_engine(url, pool_pre_ping=True)
+    # Neon's pooled address (-pooler) is PgBouncer in transaction mode: no server-side prepared statements there
+    args = {"prepare_threshold": None} if "-pooler." in url else {}
+    return create_engine(url, pool_pre_ping=True, connect_args=args)
 
 
 class StoredFileMissing(FileNotFoundError):
@@ -202,23 +204,27 @@ class LocalObjectStore:
 
 
 class Database:
-    def _add_missing_columns(self) -> None:
+    def _add_missing_columns(self, engine) -> None:
         """Minimal forward migration for development databases: add new nullable
         columns introduced by newer versions (no data is rewritten)."""
-        insp = inspect(self.engine)
-        with self.engine.begin() as conn:
+        insp = inspect(engine)
+        with engine.begin() as conn:
             for table in Base.metadata.sorted_tables:
                 if not insp.has_table(table.name):
                     continue
                 existing = {c["name"] for c in insp.get_columns(table.name)}
                 for col in table.columns:
                     if col.name not in existing:
-                        ddl = col.type.compile(dialect=self.engine.dialect)
+                        ddl = col.type.compile(dialect=engine.dialect)
                         conn.execute(text(f'ALTER TABLE {table.name} ADD COLUMN {col.name} {ddl}'))
 
     def __init__(self, url: str | None = None, storage_dir: Path | None = None):
         self.engine = make_engine(url)
-        Base.metadata.create_all(self.engine)
-        self._add_missing_columns()
+        # tables are created / upgraded over the direct connection when there is one (Neon: not through the pooler)
+        schema = make_engine(config.DATABASE_URL_UNPOOLED) if url is None and config.DATABASE_URL_UNPOOLED else self.engine
+        Base.metadata.create_all(schema)
+        self._add_missing_columns(schema)
+        if schema is not self.engine:
+            schema.dispose()
         self.Session = sessionmaker(self.engine, expire_on_commit=False)
         self.store = LocalObjectStore(storage_dir or config.STORAGE_DIR)
