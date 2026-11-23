@@ -11,6 +11,8 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     KBP_DATA_DIR=/data \
     KBP_SEED_DEMO=0
+# the drawing PDFs use DejaVu Sans on Linux (else plain Helvetica, without ± and other signs)
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 WORKDIR /app/backend
 COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
