@@ -76,7 +76,8 @@ def test_services_endpoint(client):
 
 def test_gallery_and_start_from_design(client):
     g = client.get("/api/designs").json()  # public
-    assert len(g) >= 10 and all(d["derived"]["floors"] for d in g)
+    from app.designs import HIDDEN, TEMPLATES
+    assert len(g) == len(TEMPLATES) - len(HIDDEN) and all(d["derived"]["floors"] for d in g)
     h = _auth(client)
     two = next(d for d in g if d["floors"] == 2)
     p = client.post("/api/projects", json={"design": two["id"]}, headers=h).json()

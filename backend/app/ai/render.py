@@ -43,13 +43,20 @@ def image_model() -> str:
     return os.environ.get("KBP_IMAGE_MODEL", DEFAULT_MODEL)
 
 
+def _gemini_key() -> str:
+    """The signed-in person's own Gemini key (inside llm.using), else the server's."""
+    from app.ai.llm import resolve
+    cfg = resolve()
+    return cfg.api_key if cfg.provider == "gemini" and cfg.api_key else os.environ.get("GEMINI_API_KEY", "")
+
+
 def image_available() -> bool:
-    return bool(os.environ.get("GEMINI_API_KEY"))
+    return bool(_gemini_key())
 
 
 def enhance(png: bytes, style: str = "day", timeout: float = 150.0) -> tuple[bytes, str]:
     """A lifelike version of a house picture: (image bytes, mime type)."""
-    key = os.environ.get("GEMINI_API_KEY")
+    key = _gemini_key()
     if not key:
         raise ImageUnavailable("Lifelike pictures need a Gemini API key on the server (GEMINI_API_KEY in backend/.env).")
     body = {

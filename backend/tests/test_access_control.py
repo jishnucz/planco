@@ -25,7 +25,7 @@ def world(tmp_path):
         return {"Authorization": f"Bearer {tok}"}
     a, b = user("owner@example.com"), user("other@example.com")
     p = c.post("/api/projects", json={"design": "compact-1bhk-30x55", "name": "Owner's house"}, headers=a).json()
-    ids = {"project_id": p["id"], "code": "IN-KL", "ruleset_id": "kpbr-2019-a1", "n": "0", "ref_id": "REFxxxx"}
+    ids = {"project_id": p["id"], "code": "IN-KL", "ruleset_id": "kpbr-2019-a1", "n": "0", "ref_id": "REFxxxx", "provider": "gemini"}
     ids["version_id"] = str(c.post(f"/api/projects/{p['id']}/versions", json={"label": "v"}, headers=a).json()["id"])
     ids["artifact_id"] = c.post(f"/api/projects/{p['id']}/exports", json={"kind": "dxf"}, headers=a).json()["id"]
     ids["token"] = c.post(f"/api/projects/{p['id']}/share", headers=a).json()["token"]
@@ -38,7 +38,8 @@ def world(tmp_path):
 
 def _calls(app, ids, with_ids_only=False):
     for r in app.routes:
-        if not isinstance(r, APIRoute) or PUBLIC.match(r.path) or (with_ids_only and "{" not in r.path):
+        # with_ids_only: routes that point at someone's data by id (/api/account/... always acts on the caller's own account)
+        if not isinstance(r, APIRoute) or PUBLIC.match(r.path) or (with_ids_only and ("{" not in r.path or r.path.startswith("/api/account/"))):
             continue
         path = re.sub(r"{(\w+)}", lambda m: ids[m.group(1)], r.path)
         for method in r.methods - {"HEAD", "OPTIONS"}:

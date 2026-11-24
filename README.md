@@ -101,11 +101,19 @@ Or by hand:
 2. Remove the `#` in front of **one** key line and paste the key, e.g. `GEMINI_API_KEY=...`, `GROQ_API_KEY=...`, `NVIDIA_API_KEY=nvapi-...` or `ANTHROPIC_API_KEY=sk-ant-...`.
 3. Restart the server. The home page's **AI service** card shows the provider; **Test AI connection** makes one real call and reports success or the error.
 
+**On a shared server** (for example the free Render copy): nobody can change the server's AI settings from the web. Instead each person can save **their own** key in **Profile & settings → Your AI key** (Google Gemini, Groq, NVIDIA or Hugging Face; fixed official addresses only). It is stored encrypted with `KBP_SECRET_KEY`, shown only as its last four characters, and used only for that person's requests.
+
 ### Environment variables
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DATABASE_URL` | SQLite in `$KBP_DATA_DIR/app.db` | Any SQLAlchemy URL, e.g. `postgresql+psycopg://user:pass@host/db` (install the driver) |
+| `DATABASE_URL` | SQLite in `$KBP_DATA_DIR/app.db` | Any SQLAlchemy URL; a hosted Postgres string (`postgresql://…`, e.g. Neon's pooled one) works as given |
+| `DATABASE_URL_UNPOOLED` | – | Neon's direct connection, used only to create and upgrade the tables |
+| `KBP_NO_ENV_FILE` | – | `1` on a public copy: never reads `backend/.env`, never takes AI settings from the web, no API docs |
+| `KBP_SECRET_KEY` | a key file next to the database | Encrypts people's own AI keys (Render generates it; on a public copy keys are not kept without it) |
+| `KBP_PUBLIC_URL` | the address the request came to | The site's address in e-mailed links |
+| `KBP_FILES_IN_DB` | – | `1`: uploaded drawings and site photos are also kept in the database (hosts whose disk is wiped on restart) |
+| `KBP_DESIGN_CACHE` | `$KBP_DATA_DIR/design_cache` | Where the gallery designs are kept; the Docker image makes them at build time |
 | `KBP_DATA_DIR` | `testing/rundata` when it holds an `app.db`, else `backend/data` | Database and uploaded / exported files |
 | `KBP_STORAGE_DIR` | `$KBP_DATA_DIR/artifacts` | Content-addressed export storage |
 | `ANTHROPIC_API_KEY` | – | Claude (`claude-opus-5-5`) for the assistant and sketch reading |
@@ -123,7 +131,10 @@ Or by hand:
 
 ## Deploying
 
-One container behind Caddy (automatic HTTPS), data in a volume, nightly backups: see [deploy/README.md](deploy/README.md).
+- **Free, for friends and testers:** Render (the app, from `render.yaml` and the `Dockerfile`) and Neon (the database), no card needed. Live at <https://planco.onrender.com>.
+- **Your own server:** one container behind Caddy (automatic HTTPS), data in a volume, nightly backups.
+
+Both are described step by step in [deploy/README.md](deploy/README.md).
 
 ## Architecture
 
@@ -193,12 +204,13 @@ cd backend && .venv/Scripts/python scripts/kerala_case_matrix.py      # 13 reali
 ## Known limitations
 
 - Key KPBR 2019 values (yards, coverage, FAR, parking bay, bathroom size, well / septic distances) were compared with the official gazette text (`docs/reports/KERALA_RULES_AUDIT.md`); amendments after 2019 and local conditions are not consolidated, so nothing reports PASS. KMBR values are still unverified drafts. See `docs/reports/KSMART_READINESS.md` for what a permit needs and what is still missing.
-- The front elevation and Section A-A are drawn from the model with assumed heights (plinth 450, storey 3000, slab 150, parapet 900 mm); the sheet notes say so. A well, septic tank, soak pit and rainwater pit can be placed automatically on the site plan with a draft (unverified) 7.5 m well-to-septic check; sizes are drafting defaults, not a sanitary design. The key map, structural, plumbing and electrical drawings are not generated. The checklist says so.
+- The front elevation and Section A-A are drawn from the model with assumed heights (plinth 450, storey 3000, slab 150, parapet 900 mm); the sheet notes say so. A well, septic tank, soak pit and rainwater pit can be placed automatically on the site plan with a draft (unverified) 7.5 m well-to-septic check; sizes are drafting defaults, not a sanitary design. The site plan draws the drainage, rainwater-pipe and electric-line routes and the well, septic tank, soak pit, waste pit and rainwater pit (routes for the engineer to confirm, not a plumbing design). Structural drawings and sized details (footing, septic tank, percolation pit) are not generated. The checklist says so.
 - K-SMART file-format, layer and attachment requirements have not been verified, and the tool does not submit to portals.
 - Layout generation handles single-family homes of one or two storeys inside the largest rectangle that fits within the setbacks. Two-storey layouts share one footprint with the staircase in the same place; if a brief does not fit on one floor, two-storey options (and, where possible, one-floor options with smaller rooms) are offered. A third floor is not generated (add it with "add floor"). Very small plots may not fit with the assumed setbacks; entering the actual setbacks is then required.
 - Walls are derived from rooms: free-standing walls and per-wall thickness overrides are not supported. Wall thicknesses are global settings.
 - Generated room sizes, door and window sizes are drafting defaults and must be reviewed.
 - Imported DXF drawings stay unchanged as reference underlays. "Make editable rooms" turns enclosed spaces between wall lines into rooms (no AI; measured F1 0.75 on a real plan): open-plan spaces merge, closets narrower than about 1 m are lost, and doors and windows are not read (draft ones are placed). Imported-file edits are limited to text, layers and translation, applied to a copy.
 - Plots can be rectangles, or any shape from measured sides plus diagonals from corner A. Kerala local bodies (941 Grama Panchayats, 87 Municipalities, 6 Corporations) are listed for the sheet title; names come from public lists, so confirm the spelling on the land tax receipt.
-- No photorealistic image service is configured; the Visualize tab prepares a geometry-based prompt and says so.
+- Lifelike pictures need a Google Gemini key (the server's, or the person's own); without one the app's own 3D pictures are used.
+- On Render's free plan the app sleeps after 15 minutes without visitors (the next visit waits about a minute) and its disk is wiped on restart: plans and uploads live in the database (`KBP_FILES_IN_DB=1`), exports are made again on request.
 - Jobs run synchronously (generation takes about 2–5 s); there is no background job queue yet.

@@ -32,6 +32,9 @@ export async function signOut(): Promise<void> {
 
 const OFFLINE = "Cannot reach the PlanCo server. Start it with start.bat (or check its window for an error), then try again.";
 
+/** The person's own AI keys: which services have one (last four characters only) and which is used. */
+export interface AiKeys { providers: { id: string; name: string }[]; saved: Record<string, string>; use: string | null; can_save: boolean }
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = {};
   const token = getToken();
@@ -73,6 +76,9 @@ export const api = {
   deleteComment: (id: string, commentId: number) => request<{ ok: boolean }>("DELETE", `/api/projects/${id}/comments/${commentId}`),
   shared: (token: string) => request<{ name: string; revision: number; updated_at: string; model: Model; derived: Derived }>("GET", `/api/shared/${encodeURIComponent(token)}`),
   deleteAccount: (password: string) => request<{ ok: boolean }>("POST", "/api/account/delete", { password }),
+  myAi: () => request<AiKeys>("GET", "/api/account/ai"),
+  saveAiKey: (provider: string, api_key: string) => request<AiKeys>("PUT", "/api/account/ai", { provider, api_key }),
+  removeAiKey: (provider: string) => request<AiKeys>("DELETE", `/api/account/ai/${encodeURIComponent(provider)}`),
   login: (email: string, password: string) =>
     request<{ token: string; user: { email: string; name: string } }>("POST", "/api/auth/login", { email, password }),
   logout: () => request<{ ok: boolean }>("POST", "/api/auth/logout"),

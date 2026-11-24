@@ -10,7 +10,7 @@ import shutil
 import uuid
 from pathlib import Path
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, create_engine, inspect, text, event
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, LargeBinary, String, Text, create_engine, delete, inspect, select, text, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 from app import config
@@ -35,6 +35,7 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(200), default="")
     password_hash: Mapped[str] = mapped_column(String(300))
     profile: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)  # phone, role, licence no., office address
+    ai_keys: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)  # the person's own AI keys, encrypted (app/userkeys.py)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
@@ -173,6 +174,14 @@ def make_engine(url: str | None = None):
     return create_engine(url, pool_pre_ping=True, connect_args=args)
 
 
+class StoredFile(Base):
+    """A file people uploaded, kept in the database too (KBP_FILES_IN_DB=1): a free host wipes its disk on restart."""
+    __tablename__ = "stored_files"
+    key: Mapped[str] = mapped_column(String(400), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 class StoredFileMissing(FileNotFoundError):
     """A stored file the database still lists is not on disk any more."""
 
@@ -180,11 +189,13 @@ class StoredFileMissing(FileNotFoundError):
 class LocalObjectStore:
     """Content-addressed local storage. Swap for an S3-compatible store in production."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, engine=None):
         self.root = root
+        self.engine = engine  # set: uploads are also kept in the database and restored from it when the disk lost them
         root.mkdir(parents=True, exist_ok=True)
 
-    def put_file(self, src: Path, key_prefix: str) -> tuple[str, str, int]:
+    def put_file(self, src: Path, key_prefix: str, keep: bool = False) -> tuple[str, str, int]:
+        """keep: an upload (cannot be made again), so it is also kept in the database when that is switched on."""
         data = src.read_bytes()
         digest = hashlib.sha256(data).hexdigest()
         key = f"{key_prefix}/{digest[:2]}/{digest}{src.suffix}"
@@ -192,6 +203,10 @@ class LocalObjectStore:
         dest.parent.mkdir(parents=True, exist_ok=True)
         if not dest.exists():
             shutil.copyfile(src, dest)
+        if keep and self.engine is not None:
+            with self.engine.begin() as conn:
+                if conn.execute(select(StoredFile.key).where(StoredFile.key == key)).first() is None:
+                    conn.execute(StoredFile.__table__.insert().values(key=key, data=data, created_at=_now()))
         return key, digest, len(data)
 
     def path(self, key: str) -> Path:
@@ -199,8 +214,21 @@ class LocalObjectStore:
         if self.root.resolve() not in p.parents:
             raise ValueError("invalid storage key")
         if not p.is_file():  # e.g. a free host whose disk is wiped on restart: the record outlives the file
-            raise StoredFileMissing(key)
+            row = None
+            if self.engine is not None:
+                with self.engine.connect() as conn:
+                    row = conn.execute(select(StoredFile.data).where(StoredFile.key == key)).first()
+            if row is None:
+                raise StoredFileMissing(key)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(row[0])  # back from the database
         return p
+
+    def forget(self, key_prefix: str) -> None:
+        """Remove the database copies under a prefix (a deleted plan's files)."""
+        if self.engine is not None:
+            with self.engine.begin() as conn:
+                conn.execute(delete(StoredFile).where(StoredFile.key.startswith(key_prefix)))
 
 
 class Database:
@@ -227,4 +255,4 @@ class Database:
         if schema is not self.engine:
             schema.dispose()
         self.Session = sessionmaker(self.engine, expire_on_commit=False)
-        self.store = LocalObjectStore(storage_dir or config.STORAGE_DIR)
+        self.store = LocalObjectStore(storage_dir or config.STORAGE_DIR, self.engine if config.FILES_IN_DB else None)

@@ -15,8 +15,8 @@ A permanent `https://planco-….onrender.com` link that works while your compute
 
 What the free plans mean for testers:
 - After 15 minutes without visitors the app sleeps; the next visit waits about a minute while it wakes.
-- Accounts and plans are kept (in Neon). Uploaded drawings, site photos and exported files are kept only until the
-  app sleeps or restarts: exports can be made again; uploads must be uploaded again (the app says so).
+- Accounts, plans, uploaded drawings and site photos are kept (in Neon; `KBP_FILES_IN_DB=1`). Exported files are kept
+  only until the app sleeps or restarts, and are simply made again. Neon's free plan holds 1 GB in all.
 - 0.1 CPU and 512 MB: PDF and DXF exports are slower than on your computer.
 - The assistant runs offline (no AI keys on the server, no paid AI calls). "Forgot password" e-mails need the
   `KBP_SMTP_*` settings in Render's *Environment* page.

@@ -88,3 +88,26 @@ def test_the_sign_up_limit_follows_the_real_address_not_a_faked_one(c):
     codes = [sign_up(i, **{"X-Forwarded-For": f"10.0.0.{i}, 203.0.113.7"}) for i in range(11)]
     assert codes[:10] == [200] * 10 and codes[10] == 429
     assert sign_up(99, **{"CF-Connecting-IP": "198.51.100.1"}) == 200  # Cloudflare's address for another visitor
+
+
+def test_uploads_come_back_after_the_disk_is_wiped_when_kept_in_the_database(tmp_path, monkeypatch):
+    import base64, shutil
+    from app import config
+    monkeypatch.setattr(config, "FILES_IN_DB", True)
+    db = Database(f"sqlite:///{(tmp_path / 't.db').as_posix()}", tmp_path / "files")
+    c = TestClient(create_app(db))
+    tok = c.post("/api/auth/register", json={"email": "u@example.com", "password": "first-pass-1", "name": "U"}).json()["token"]
+    h = {"Authorization": f"Bearer {tok}"}
+    pid = c.post("/api/projects", json={"name": "House"}, headers=h).json()["id"]
+    png = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+                        "1f15c4890000000d49444154789c6360f8cf00000003010100c9fe92ef0000000049454e44ae426082")
+    issue = c.post(f"/api/projects/{pid}/issues", json={"title": "Crack", "photos": [{"filename": "a.png", "content_base64": base64.b64encode(png).decode()}]}, headers=h).json()
+    art = c.post(f"/api/projects/{pid}/exports", json={"kind": "dxf"}, headers=h).json()
+    shutil.rmtree(tmp_path / "files")  # the free host restarted
+    r = c.get(f"/api/projects/{pid}/issues/{issue['id']}/photos/0", headers=h)
+    assert r.status_code == 200 and r.content == png  # the upload came back from the database
+    assert c.get(f"/api/artifacts/{art['id']}/download", headers=h).status_code == 410  # an export is simply made again
+    c.delete(f"/api/projects/{pid}", headers=h)  # a deleted plan leaves no copy behind
+    with db.engine.connect() as conn:
+        from sqlalchemy import text
+        assert conn.execute(text("select count(*) from stored_files")).scalar() == 0

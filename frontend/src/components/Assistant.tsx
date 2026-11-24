@@ -76,7 +76,7 @@ export function AssistantPanel({ projectId, busy, onApplyOps, onUseAlternative, 
 
   return (
     <div className="col" style={{ height: "100%", gap: 0 }}>
-      <div className="tab-body">
+      <div className="tab-body" tabIndex={0} role="region" aria-label="Messages">  {/* scrolls: reachable with the keyboard */}
         <div className="chat">
           {entries.length === 0 && intro && <div className="card flat small">{intro}</div>}
           {entries.length === 0 && !intro && (

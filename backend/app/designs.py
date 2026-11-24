@@ -67,11 +67,19 @@ def _code_key() -> str:
     return h.hexdigest()[:16]
 
 
+_making = threading.Lock()  # one design made at a time: a second visitor waits and then reads the first one's result
+
+
 @lru_cache(maxsize=None)
 def design(design_id: str) -> dict | None:
     t = next((x for x in TEMPLATES if x[0] == design_id), None)
     if t is None:
         return None
+    with _making:
+        return _design(t, design_id)
+
+
+def _design(t, design_id: str) -> dict | None:
     from app import config
     # KBP_DESIGN_CACHE: designs made when the server image is built (a free host's disk is wiped on every restart)
     cache = Path(os.environ.get("KBP_DESIGN_CACHE") or config.DATA_DIR / "design_cache") / f"{design_id}-{_code_key()}.json"

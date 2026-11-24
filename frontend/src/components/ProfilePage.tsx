@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, downloadMyData, signOut, type AISettings, type Profile } from "../api";
+import { api, downloadMyData, signOut, type AiKeys, type AISettings, type Profile } from "../api";
 import { useLang } from "../i18n";
 import { AccountMenu } from "./AccountMenu";
 import { LangSwitch } from "./Landing";
@@ -122,6 +122,8 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
           <LangSwitch />
         </section>
 
+        <AiKeyCard demo={demo} />
+
         <section className="card col">
           <h2>{w("details")}</h2>
           <fieldset className="form-grid plain" disabled={demo || busy}>
@@ -240,6 +242,80 @@ function YourData() {
         })()}>{t("deleteNow")}</button>
       </details>
       {err && <div className="notice err">{err}</div>}
+    </section>
+  );
+}
+
+const K = {
+  title: ["Your AI key (optional)", "നിങ്ങളുടെ AI കീ (ഐച്ഛികം)"],
+  help: ["With your own key from one of these services (most have a free tier), the assistant understands plain sentences, reads photos of hand sketches and, with Gemini, makes lifelike pictures. Without a key, plans, checks, 3D and drawings all still work.",
+    "ഈ സേവനങ്ങളിലൊന്നിന്റെ നിങ്ങളുടെ സ്വന്തം കീ ഉണ്ടെങ്കിൽ (മിക്കതിനും സൗജന്യ പ്ലാനുണ്ട്) അസിസ്റ്റന്റ് സാധാരണ വാക്യങ്ങൾ മനസ്സിലാക്കും, കൈകൊണ്ട് വരച്ച സ്കെച്ചിന്റെ ഫോട്ടോ വായിക്കും, Gemini ഉപയോഗിച്ച് യഥാർത്ഥം പോലുള്ള ചിത്രങ്ങളും ഉണ്ടാക്കും. കീ ഇല്ലെങ്കിലും പ്ലാൻ, പരിശോധനകൾ, 3D, ഡ്രോയിംഗുകൾ എല്ലാം പ്രവർത്തിക്കും."],
+  privacy: ["Your plans, messages and photos are sent to the service you choose. On a free key the service may use them to improve its products (Google says so for Gemini's free tier). Your key is stored encrypted, is used only for your own requests, and is never shown again.",
+    "നിങ്ങളുടെ പ്ലാനുകളും സന്ദേശങ്ങളും ഫോട്ടോകളും നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന സേവനത്തിലേക്ക് അയയ്ക്കും. സൗജന്യ കീ ആണെങ്കിൽ ആ സേവനം അവ സ്വന്തം ഉൽപ്പന്നങ്ങൾ മെച്ചപ്പെടുത്താൻ ഉപയോഗിച്ചേക്കാം (Gemini-യുടെ സൗജന്യ പ്ലാനിനെക്കുറിച്ച് Google അങ്ങനെ പറയുന്നു). നിങ്ങളുടെ കീ എൻക്രിപ്റ്റ് ചെയ്ത് സൂക്ഷിക്കും, നിങ്ങളുടെ അഭ്യർത്ഥനകൾക്ക് മാത്രം ഉപയോഗിക്കും, പിന്നീട് ഒരിക്കലും കാണിക്കില്ല."],
+  service: ["Service", "സേവനം"],
+  key: ["Your key", "നിങ്ങളുടെ കീ"],
+  getKey: ["Get a key", "കീ നേടുക"],
+  save: ["Save key", "കീ സേവ് ചെയ്യുക"],
+  saved: ["Saved. Your AI requests now use this key.", "സേവ് ചെയ്തു. ഇനി നിങ്ങളുടെ AI അഭ്യർത്ഥനകൾ ഈ കീ ഉപയോഗിക്കും."],
+  removed: ["Key removed.", "കീ നീക്കി."],
+  inUse: ["in use", "ഉപയോഗത്തിൽ"],
+  remove: ["Remove", "നീക്കുക"],
+  cannot: ["This server cannot keep AI keys yet.", "ഈ സെർവറിന് ഇപ്പോൾ AI കീകൾ സൂക്ഷിക്കാൻ കഴിയില്ല."],
+  demo: ["The shared demo account cannot save keys.", "പൊതു ഡെമോ അക്കൗണ്ടിൽ കീ സേവ് ചെയ്യാൻ കഴിയില്ല."],
+} as const;
+const GET_KEY: Record<string, string> = {
+  gemini: "https://aistudio.google.com/apikey", groq: "https://console.groq.com/keys",
+  nvidia: "https://build.nvidia.com", huggingface: "https://huggingface.co/settings/tokens",
+};
+
+/** The person's own AI key: saved encrypted on the server, shown only as its last four characters. */
+function AiKeyCard({ demo }: { demo: boolean }) {
+  const [lang] = useLang();
+  const L = lang === "ml" ? 1 : 0;
+  const [info, setInfo] = useState<AiKeys | null>(null);
+  const [provider, setProvider] = useState("gemini");
+  const [key, setKey] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ text: string; err?: boolean } | null>(null);
+  useEffect(() => { api.myAi().then(setInfo).catch(() => undefined); }, []);
+  const run = async (f: () => Promise<AiKeys>, done: string) => {
+    setBusy(true); setNote(null);
+    try { setInfo(await f()); setKey(""); setNote({ text: done }); } catch (e) { setNote({ text: (e as Error).message, err: true }); } finally { setBusy(false); }
+  };
+  if (!info) return null;
+  const off = demo || !info.can_save;
+  return (
+    <section className="card col" id="ai-key" data-testid="ai-key">
+      <h2>{K.title[L]}</h2>
+      <p className="small muted" style={{ margin: 0 }}>{K.help[L]}</p>
+      <p className="small" style={{ margin: 0 }}>{K.privacy[L]}</p>
+      {Object.keys(info.saved).length > 0 && (
+        <ul className="plain col" style={{ gap: 6, margin: 0, padding: 0, listStyle: "none" }}>
+          {info.providers.filter((p) => info.saved[p.id]).map((p) => (
+            <li key={p.id} className="row" style={{ gap: 8 }}>
+              <span className="grow">{p.name} <span className="mono muted">{info.saved[p.id]}</span>{info.use === p.id && <span className="chip info" style={{ marginLeft: 8 }}>{K.inUse[L]}</span>}</span>
+              <button className="btn sm" disabled={busy} onClick={() => void run(() => api.removeAiKey(p.id), K.removed[L])}>{K.remove[L]}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {off ? <div className="notice small">{demo ? K.demo[L] : K.cannot[L]}</div> : (
+        <form className="form-grid plain" onSubmit={(e) => { e.preventDefault(); void run(() => api.saveAiKey(provider, key.trim()), K.saved[L]); }}>
+          <label className="field">{K.service[L]}
+            <select className="input" value={provider} onChange={(e) => setProvider(e.target.value)}>
+              {info.providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </label>
+          <label className="field">{K.key[L]}
+            <input className="input mono" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} />
+          </label>
+          <div className="row" style={{ gap: 8 }}>
+            <button className="btn primary" type="submit" disabled={busy || key.trim().length < 10}>{K.save[L]}</button>
+            <a className="small" href={GET_KEY[provider]} target="_blank" rel="noreferrer">{K.getKey[L]}</a>
+          </div>
+        </form>
+      )}
+      {note && <div className={"notice small" + (note.err ? " err" : "")} role="status">{note.text}</div>}
     </section>
   );
 }

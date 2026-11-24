@@ -38,7 +38,10 @@ def test_an_open_sitout_at_the_front_keeps_its_floor_and_slab():
 
 
 def test_a_long_name_in_a_narrow_room_is_split_to_fit():
-    _, sec = _section("3bhk-35x60-2f")
+    from app.designs import TEMPLATES, _brief
+    from app.geometry.generator import generate_layouts
+    m = generate_layouts(_brief(next(t for t in TEMPLATES if t[0] == "3bhk-35x60-2f")), count=1, seed=11).models[0]
+    sec = section_aa(m, derive_model(m))
     texts = [t["text"] for t in sec["texts"]]
     assert "TOILET FF2 (ATTACHED)" not in texts and "(ATTACHED)" in texts
 

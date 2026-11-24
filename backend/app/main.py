@@ -27,7 +27,9 @@ from sqlalchemy import String, cast, delete, func, select
 
 from app import config
 from app.ai.assistant import run_assistant
+from app.ai.llm import using as ai_using
 from app.ai.providers import get_provider
+from app import userkeys
 from app.auth import hash_password, new_token, token_digest, verify_password
 from app.demo import demo_model
 from app.designs import design as gallery_design, gallery, warm_up as warm_gallery
@@ -168,6 +170,11 @@ class ForgotBody(BaseModel):
 class ResetBody(BaseModel):
     token: str = Field(min_length=20, max_length=100)
     password: str = Field(min_length=8, max_length=200)
+
+
+class AIKeyBody(BaseModel):
+    provider: str = Field(max_length=20)
+    api_key: str = Field(min_length=10, max_length=300)
 
 
 class DeleteAccountBody(BaseModel):
@@ -516,7 +523,8 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
         with database.Session() as s:
             projects = s.scalars(select(Project).where(Project.owner_id == user.id).order_by(Project.created_at)).all()
             data = {"exported_at": dt.datetime.now(dt.timezone.utc).isoformat(),
-                    "account": {"email": user.email, "name": user.name, "profile": user.profile or {}, "created_at": user.created_at.isoformat()},
+                    "account": {"email": user.email, "name": user.name, "profile": user.profile or {}, "created_at": user.created_at.isoformat(),
+                                "ai_keys_saved": sorted(userkeys.summary(user.ai_keys)["saved"])},  # which services, never the keys
                     "projects": [{"id": p.id, "name": p.name, "created_at": p.created_at.isoformat(), "updated_at": p.updated_at.isoformat(),
                                   "shared": bool(p.share_token), "model": p.model,
                                   "comments": [{"author": c.author, "text": c.text, "created_at": c.created_at.isoformat()}
@@ -542,6 +550,7 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
             s.commit()
         for pid in folders:
             shutil.rmtree(database.store.root / "projects" / pid, ignore_errors=True)
+            database.store.forget(f"projects/{pid}/")
         return {"ok": True}
 
     # ----------------------------------------------- share with a client
@@ -814,6 +823,7 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
             s.commit()
         if not shared:
             shutil.rmtree(database.store.root / "projects" / p.id, ignore_errors=True)
+            database.store.forget(f"projects/{p.id}/")
         return {"ok": True}
 
     def _drop_project(s, p: Project) -> bool:
@@ -890,7 +900,8 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
             model = BuildingModel.model_validate(p.model)
             hist_rows = s.scalars(select(ChatMessage).where(ChatMessage.project_id == p.id).order_by(ChatMessage.id.desc()).limit(10)).all()
             history = [{"role": h.role, "content": h.content.get("text", "")} for h in reversed(hist_rows)]
-            result = run_assistant(model, body.message, history, get_provider())
+            with ai_using(userkeys.config_for(user.ai_keys)):  # the person's own key, if they saved one
+                result = run_assistant(model, body.message, history, get_provider())
             s.add(ChatMessage(project_id=p.id, role="user", content={"text": body.message}))
             s.add(ChatMessage(project_id=p.id, role="assistant", content={"text": result["reply"], "questions": result["questions"]}))
             _audit(s, p.id, user, "assistant.request", {"message": body.message, "provider": result["provider"],
@@ -1022,7 +1033,7 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
                 info = inspect_dxf(src, body.units_to_mm)
             except ImportErrorUser as exc:
                 raise HTTPException(422, str(exc))
-            key, digest, size = database.store.put_file(src, f"projects/{project_id}/imports")
+            key, digest, size = database.store.put_file(src, f"projects/{project_id}/imports", keep=True)
         with database.Session() as s:
             p = _project(s, project_id, user)
             model = BuildingModel.model_validate(p.model)
@@ -1096,7 +1107,7 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
                     report = edit_copy(original, out, body.edits)
                 except ImportErrorUser as exc:
                     raise HTTPException(422, str(exc))
-                key, digest, size = database.store.put_file(out, f"projects/{p.id}")
+                key, digest, size = database.store.put_file(out, f"projects/{p.id}", keep=True)  # the person's edit: not made again
             after = hashlib.sha256(original.read_bytes()).hexdigest()
             meta = {**report, "source_reference": ref.filename, "source_sha256": ref.sha256, "original_unchanged": before == after == ref.sha256}
             art = Artifact(project_id=p.id, revision=p.revision, kind="dxf", filename=out.name, storage_key=key, sha256=digest, size=size, meta=meta)
@@ -1311,7 +1322,7 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
             p = _project(s, project_id, user)
             src = Path(tmp) / ("source" + Path(filename.lower()).suffix)
             src.write_bytes(data)
-            key, digest, size = database.store.put_file(src, f"projects/{p.id}")
+            key, digest, size = database.store.put_file(src, f"projects/{p.id}", keep=True)
             art = Artifact(project_id=p.id, revision=p.revision, kind="source", filename=Path(filename).name[:300], storage_key=key,
                            sha256=digest, size=size, meta={"media": media, **meta})
             s.add(art)
@@ -1325,7 +1336,8 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
             _project(s, project_id, user)
         data, media = _upload(body)
         try:
-            reading = review_reading(read_drawing(data, media))
+            with ai_using(userkeys.config_for(user.ai_keys)):
+                reading = review_reading(read_drawing(data, media))
         except VisionUnavailable as exc:
             raise HTTPException(503, str(exc))
         source_id = _keep_source(database, project_id, user, body.filename, data, media, {"reading": reading.model_dump()})
@@ -1354,7 +1366,8 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
         if len(png) > 8 * 1024 * 1024 or png[:4] != bytes([0x89, 0x50, 0x4E, 0x47]):  # PNG signature
             raise HTTPException(422, "Send a PNG picture under 8 MB.")
         try:
-            data, mime = enhance(png, body.style)
+            with ai_using(userkeys.config_for(user.ai_keys, "gemini")):  # pictures need Gemini: the person's Gemini key
+                data, mime = enhance(png, body.style)
         except ImageUnavailable as exc:
             raise HTTPException(503, str(exc))
         return {"image": f"data:{mime};base64,{base64.b64encode(data).decode()}", "model": image_model(), "style": body.style,
@@ -1408,7 +1421,7 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / ("photo" + kind[1])
             f.write_bytes(data)
-            key, digest, _ = database.store.put_file(f, f"projects/{project_id}/site")
+            key, digest, _ = database.store.put_file(f, f"projects/{project_id}/site", keep=True)
         return {"key": key, "sha256": digest, "filename": Path(str(photo.get("filename") or "photo")).name[:120], "media": kind[0]}
 
     def _who(user: User) -> str:
@@ -1581,10 +1594,57 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
         return get_ai_settings(request, user)
 
     @app.get("/api/health")
-    def health():
-        return {"ok": True, "schema_version": SCHEMA_VERSION, "ai_provider": get_provider().name, "dwg_export": dwg_available(),
-                "vision": vision_available(), "demo_login": config.SEED_DEMO,
-                "ai_pictures": image_available()}
+    def health(authorization: Optional[str] = Header(default=None), database: Database = Depends(get_db)):
+        """What this server can do; for a signed-in person, with their own AI key if they saved one."""
+        mine = None
+        if authorization:
+            try:
+                mine = current_user(authorization, database).ai_keys
+            except HTTPException:
+                pass
+        with ai_using(userkeys.config_for(mine)):
+            ai, vision = get_provider().name, vision_available()
+        with ai_using(userkeys.config_for(mine, "gemini")):
+            pictures = image_available()
+        return {"ok": True, "schema_version": SCHEMA_VERSION, "ai_provider": ai, "dwg_export": dwg_available(),
+                "vision": vision, "demo_login": config.SEED_DEMO, "ai_pictures": pictures}
+
+    # ------------------------------------------------------------ people's own AI keys
+    @app.get("/api/account/ai")
+    def my_ai(user: User = Depends(current_user)):
+        return userkeys.summary(user.ai_keys)
+
+    @app.put("/api/account/ai")
+    def save_my_ai_key(body: AIKeyBody, user: User = Depends(current_user), database: Database = Depends(get_db)):
+        _not_demo(user)
+        if body.provider not in userkeys.PROVIDERS:
+            raise HTTPException(422, "Choose Google Gemini, Groq, NVIDIA or Hugging Face.")
+        key = body.api_key.strip()
+        if any(ch.isspace() for ch in key):
+            raise HTTPException(422, "Paste the key without spaces.")
+        if not userkeys.can_store():
+            raise HTTPException(503, "This server is not set up to keep AI keys (KBP_SECRET_KEY is missing).")
+        if _limited("ai-key:" + user.id, 20):
+            raise HTTPException(429, "Too many changes. Try again in an hour.")
+        with database.Session() as s:
+            u = s.get(User, user.id)
+            keys = dict(u.ai_keys or {})
+            keys[body.provider] = userkeys.seal(key)
+            keys["use"] = body.provider
+            u.ai_keys = keys
+            s.commit()
+            return userkeys.summary(keys)
+
+    @app.delete("/api/account/ai/{provider}")
+    def remove_my_ai_key(provider: str, user: User = Depends(current_user), database: Database = Depends(get_db)):
+        with database.Session() as s:
+            u = s.get(User, user.id)
+            keys = {k: v for k, v in (u.ai_keys or {}).items() if k != provider}
+            if keys.get("use") == provider or keys.get("use") not in keys:
+                keys["use"] = next((p for p in userkeys.PROVIDERS if p in keys), None)
+            u.ai_keys = keys
+            s.commit()
+            return userkeys.summary(keys)
 
     dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
     if dist.exists():

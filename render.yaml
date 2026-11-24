@@ -19,5 +19,9 @@ services:
         value: offline
       - key: KBP_SEED_DEMO
         value: "0"
+      - key: KBP_FILES_IN_DB  # uploaded drawings and site photos are kept in the database too: the free disk is wiped on restart
+        value: "1"
+      - key: KBP_SECRET_KEY  # encrypts people's own AI keys in the database; Render makes a random one and keeps it
+        generateValue: true
       - key: KBP_PUBLIC_URL  # links in e-mails (password reset) use this address
         value: https://planco.onrender.com

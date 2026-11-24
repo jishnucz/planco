@@ -19,6 +19,8 @@ import json
 import os
 import re
 import time
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Optional
 
@@ -51,8 +53,23 @@ class LLMConfig:
         return f"{self.provider}:{self.model}" if self.model else self.provider
 
 
+_person: ContextVar[Optional["LLMConfig"]] = ContextVar("person_llm", default=None)
+
+
+@contextmanager
+def using(cfg: Optional["LLMConfig"]):
+    """Within this block every AI call uses the signed-in person's own key (None: the server's setting)."""
+    token = _person.set(cfg)
+    try:
+        yield
+    finally:
+        _person.reset(token)
+
+
 def resolve() -> LLMConfig:
-    """Which LLM is configured, from the environment (backend/.env is loaded at start-up)."""
+    """Which LLM is configured: the signed-in person's own key inside `using`, else the environment (backend/.env)."""
+    if (mine := _person.get()) is not None:
+        return mine
     choice = os.environ.get("KBP_AI_PROVIDER", "auto").strip().lower()
     if choice == "offline":
         return LLMConfig("offline")
@@ -81,7 +98,7 @@ def resolve_chain() -> list[LLMConfig]:
     Backups are only used when explicitly configured, so a paid service is never used silently."""
     first = resolve()
     chain = [first]
-    if first.provider == "offline":
+    if first.provider == "offline" or _person.get() is not None:  # a person's own key: no backups on the server's keys
         return chain
     wanted = os.environ.get("KBP_AI_FALLBACK", "").strip().lower()
     names = [n for n in PRESETS if n != "openai_compatible"] if wanted == "all" else [n.strip() for n in wanted.split(",") if n.strip()]

@@ -1559,3 +1559,8 @@ a.btn.primary, .brand a.btn.primary, .legal a.btn.primary { color: #faf9f6; }
 .tour-bubble { position: fixed; z-index: 61; background: var(--surface); color: var(--ink); border-radius: 6px; padding: 14px 14px 12px;
   box-shadow: var(--shadow-overlay); display: flex; flex-direction: column; gap: 6px; }
 .tour-bubble strong { font-size: 16px; }
+
+/* small status badges: darker text on the same pale tints, so they pass WCAG AA (4.5:1) for 11.5 px text */
+.chip.warn { color: oklch(47% 0.13 49.9); }
+.chip.err { color: oklch(47% 0.16 23); }
+.chip.info { color: oklch(46% 0.17 255.6); }

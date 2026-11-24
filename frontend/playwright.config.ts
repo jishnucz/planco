@@ -21,7 +21,7 @@ export default defineConfig({
       : "../backend/.venv/bin/python -m uvicorn app.main:build --factory --port " + PORT + " --app-dir ../backend",
     url: `http://127.0.0.1:${PORT}/api/health`,
     // a server started here gets its own empty data folder and no AI: tests never touch the owner's plans
-    env: { KBP_DATA_DIR: "../testing/rundata_e2e", KBP_AI_PROVIDER: "offline", KBP_AI_FALLBACK: "", KBP_SEED_DEMO: "1" },
+    env: { KBP_DATA_DIR: "../testing/rundata_e2e", KBP_DESIGN_CACHE: "../testing/design_cache", KBP_AI_PROVIDER: "offline", KBP_AI_FALLBACK: "", KBP_SEED_DEMO: "1" },
     reuseExistingServer: true,
     timeout: 60_000,
   },
