@@ -54,3 +54,37 @@ def test_neon_pooled_addresses_turn_off_prepared_statements(monkeypatch):
     dbm.make_engine("postgresql://u:p@ep-x-123.ap-southeast-1.aws.neon.tech/neondb?sslmode=require")
     pooled, direct = seen.values()
     assert pooled["connect_args"] == {"prepare_threshold": None} and direct["connect_args"] == {}
+
+
+def test_every_answer_carries_the_browser_protections(c):
+    for path in ("/api/health", "/api/designs?limit=1"):
+        h = c.get(path).headers
+        assert h["x-frame-options"] == "DENY" and h["x-content-type-options"] == "nosniff"
+        assert "frame-ancestors 'none'" in h["content-security-policy"] and "script-src 'self';" in h["content-security-policy"]
+    assert "strict-transport-security" in c.get("/api/health", headers={"X-Forwarded-Proto": "https"}).headers
+
+
+def test_a_public_copy_does_not_publish_the_api_map(tmp_path, monkeypatch):
+    from app import config
+    monkeypatch.setattr(config, "PUBLIC_COPY", True)
+    pub = TestClient(create_app(Database(f"sqlite:///{(tmp_path / 'p.db').as_posix()}", tmp_path / "pf")))
+    assert pub.get("/openapi.json").status_code == 404 and pub.get("/docs").status_code != 200
+
+
+def test_a_faked_address_cannot_open_the_ai_settings_on_a_public_copy(c, monkeypatch):
+    from app import config
+    tok = c.post("/api/auth/register", json={"email": "s@example.com", "password": "first-pass-1", "name": "S"}).json()["token"]
+    h = {"Authorization": f"Bearer {tok}", "X-Forwarded-For": "127.0.0.1"}
+    monkeypatch.setattr(config, "PUBLIC_COPY", True)
+    assert c.get("/api/settings/ai", headers=h).json()["editable"] is False
+    r = c.put("/api/settings/ai", json={"provider": "openai_compatible", "api_key": "x", "base_url": "https://evil.example"}, headers=h)
+    assert r.status_code == 403
+
+
+def test_the_sign_up_limit_follows_the_real_address_not_a_faked_one(c):
+    def sign_up(i, **headers):
+        return c.post("/api/auth/register", json={"email": f"x{i}@example.com", "password": "first-pass-1", "name": "X"}, headers=headers).status_code
+    # a new fake address at the start of X-Forwarded-For each time: the proxy's own last entry is what counts
+    codes = [sign_up(i, **{"X-Forwarded-For": f"10.0.0.{i}, 203.0.113.7"}) for i in range(11)]
+    assert codes[:10] == [200] * 10 and codes[10] == 429
+    assert sign_up(99, **{"CF-Connecting-IP": "198.51.100.1"}) == 200  # Cloudflare's address for another visitor

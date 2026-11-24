@@ -1531,3 +1531,31 @@ a.btn.primary, .brand a.btn.primary, .legal a.btn.primary { color: #faf9f6; }
 .share-comments { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 260px; overflow: auto; }
 .share-comments li { border-top: 1px solid var(--line, #e8e3da); padding-top: 6px; }
 .shared-comment textarea { resize: vertical; }
+
+/* ---- phone check (Nov 2026) ----
+   home menu: the five links never wrap; below 1100 px (phones in "desktop site" mode are about 980 px) they give way */
+.land-links a { white-space: nowrap; }
+@media (max-width: 1100px) { .land-links { display: none; } }
+/* the comparison table scrolls sideways on its own instead of running past the screen */
+@media (max-width: 640px) { .why-table { display: block; overflow-x: auto; } }
+/* workspace on phones: the plan on top and the steps below it in the same scroll (they were a 150 px box of their own);
+   the plan's own controls kept small so the drawing stays visible */
+@media (max-width: 860px) {
+  .easy { grid-template-rows: 70vh auto; }
+  .easy-view { min-height: 70vh; }
+  .easy-steps { overflow: visible; }
+}
+@container (max-width: 560px) {
+  .canvas-tools { flex-direction: row; flex-wrap: wrap; max-width: calc(100% - 120px); gap: 4px; padding: 4px; }
+  .easy-shell .canvas-tools .easy-floor-switch button, .canvas-tools .btn.furn-toggle { min-height: 34px; font-size: 13px; padding: 0 10px; }
+  .easy-summary { display: none; }  /* area and bedrooms are on the plan's card and the drawings */
+  .easy-hint { font-size: 12.5px; padding: 4px 8px; }
+  .btn.other-plans { min-height: 38px; font-size: 14px; padding: 0 12px; }
+}
+
+/* first-time guide: a ring round the control, the rest of the screen dimmed, and the bubble */
+.tour-ring { position: fixed; z-index: 60; border-radius: 6px; pointer-events: none; transition: all 0.2s ease;
+  box-shadow: 0 0 0 3px #e0b44c, 0 0 0 9999px rgba(20, 20, 20, 0.42); }
+.tour-bubble { position: fixed; z-index: 61; background: var(--surface); color: var(--ink); border-radius: 6px; padding: 14px 14px 12px;
+  box-shadow: var(--shadow-overlay); display: flex; flex-direction: column; gap: 6px; }
+.tour-bubble strong { font-size: 16px; }

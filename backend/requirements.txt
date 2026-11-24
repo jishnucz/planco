@@ -11,3 +11,4 @@ shapely==2.2.0
 SQLAlchemy==2.1.6
 uvicorn==0.54.0
 ifcopenshell==0.9.0.post1
+opentelemetry-api>=1.45.2  # pulled in by fastapi and anthropic; 1.45.1 has CVE-2026-126360

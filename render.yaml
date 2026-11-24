@@ -19,3 +19,5 @@ services:
         value: offline
       - key: KBP_SEED_DEMO
         value: "0"
+      - key: KBP_PUBLIC_URL  # links in e-mails (password reset) use this address
+        value: https://planco.onrender.com

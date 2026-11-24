@@ -289,8 +289,40 @@ class ParseBody(BaseModel):
 
 
 
+# the app's own files only; inline style attributes (React), pictures made in the browser (data:, blob:), the Google map frame,
+# and uploaded PDF drawings shown in an <object>
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
+       "connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'self' blob:; "
+       "frame-src https://maps.google.com https://www.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
+
+
+def _ip(request: Request) -> str:
+    """The visitor's address, for the sign-up, comment and reset limits. Not the start of X-Forwarded-For: a visitor can
+    write anything there. Cloudflare (in front of Render, and the showroom's tunnel) sets CF-Connecting-IP itself; else the
+    address the last proxy added; else the connection's own."""
+    cf = request.headers.get("cf-connecting-ip", "").strip()
+    if cf:
+        return cf
+    hops = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
+    return hops[-1] if hops else (request.client.host if request.client else "?")
+
+
 def create_app(db: Optional[Database] = None) -> FastAPI:
-    app = FastAPI(title="PlanCo", version="0.1.0")
+    # a public copy does not publish the API's own documentation (it maps every route for an attacker)
+    app = FastAPI(title="PlanCo", version="0.1.0", **({"docs_url": None, "redoc_url": None, "openapi_url": None} if config.PUBLIC_COPY else {}))
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):
+        """Browser protections on every answer: no framing by other sites, no type guessing, scripts only from this site."""
+        resp = await call_next(request)
+        h = resp.headers
+        h.setdefault("X-Content-Type-Options", "nosniff")
+        h.setdefault("X-Frame-Options", "DENY")
+        h.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        h.setdefault("Content-Security-Policy", CSP)
+        if request.headers.get("x-forwarded-proto") == "https" or request.url.scheme == "https":
+            h.setdefault("Strict-Transport-Security", "max-age=31536000")
+        return resp
     app.state.db = db or Database()
     app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"])
 
@@ -334,7 +366,7 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
     @app.post("/api/auth/register")
     def register(body: Credentials, request: Request, database: Database = Depends(get_db)):
         email = body.email.strip().lower()
-        if _limited("register-ip:" + (request.client.host if request.client else "?"), 10):  # no bulk sign-ups on a public link
+        if _limited("register-ip:" + _ip(request), 10):  # no bulk sign-ups on a public link
             raise HTTPException(429, "Too many new accounts from this address. Try again in an hour.")
         if "@" not in email:
             raise HTTPException(422, "Enter a valid email address.")
@@ -441,7 +473,7 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
         from app import mail
         email = body.email.strip().lower()
         done = {"ok": True, "message": "If an account exists for this email, a link to set a new password has been sent. It works for one hour."}
-        if _limited("ip:" + (request.client.host if request.client else "?"), 10) or _limited("email:" + email, 3):
+        if _limited("ip:" + _ip(request), 10) or _limited("email:" + email, 3):
             return done
         with database.Session() as s:
             user = s.scalar(select(User).where(User.email == email))
@@ -560,7 +592,7 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
     @app.post("/api/shared/{token}/comments")
     def comment_on_shared(token: str, body: CommentBody, request: Request, database: Database = Depends(get_db)):
         """A client's comment on a shared plan, for its owner. No sign-in; limited per address and per plan."""
-        if _limited("comment-ip:" + (request.client.host if request.client else "?"), 20):
+        if _limited("comment-ip:" + _ip(request), 20):
             raise HTTPException(429, "Too many comments sent from here. Try again in an hour.")
         text = body.text.strip()
         if not text:
@@ -1514,12 +1546,14 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
     def designs(limit: Optional[int] = None):
         """Ready-made designs for the gallery (public; no personal data). limit=1 gives the first one quickly (guest page)."""
         if limit:
-            from app.designs import TEMPLATES
-            return [{k: v for k, v in d.items() if k != "model"} for d in (gallery_design(t[0]) for t in TEMPLATES[:limit]) if d]
+            from app.designs import HIDDEN, TEMPLATES
+            shown = [t for t in TEMPLATES if t[0] not in HIDDEN][:limit]  # never a design taken out of the gallery
+            return [{k: v for k, v in d.items() if k != "model"} for d in (gallery_design(t[0]) for t in shown) if d]
         return gallery()
 
     def _local(request: Request) -> bool:
-        return (request.client.host if request.client else "") in ("127.0.0.1", "::1", "localhost", "testclient")
+        # a public copy never takes settings from the web, whatever address a request claims
+        return not config.PUBLIC_COPY and (request.client.host if request.client else "") in ("127.0.0.1", "::1", "localhost", "testclient")
 
     @app.get("/api/settings/ai")
     def get_ai_settings(request: Request, user: User = Depends(current_user)):

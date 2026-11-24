@@ -31,6 +31,9 @@ TEMPLATES = [
     ("newgen-2bhk-40x60-porch", "Contemporary: 2-bedroom, flat roof, car porch", (40, 60), "S", 4.0, 2, 1, 1, 1, True, "flat"),
     ("compact-1bhk-30x55", "Compact 1-bedroom, single storey", (30, 55), "S", 3.0, 1, 0, 1, 1, False, "flat"),
 ]
+# Not offered in the gallery (still used by the engine's own tests): the gabled roof did not look right, and on the others no
+# layout tried puts the dining room on an outside wall, so it would open with a Rule 41 ventilation problem.
+HIDDEN = {"3bhk-35x60-2f", "modern-3bhk-30x50-2f", "2bhk-35x55", "newgen-2bhk-40x60-porch"}
 
 
 def _brief(t) -> BuildingModel:
@@ -86,17 +89,56 @@ def design(design_id: str) -> dict | None:
     return out
 
 
+def _polish(m: BuildingModel) -> BuildingModel:
+    """A sample design gets the fixes the app itself would suggest (a window or ventilator for a room without one, a door
+    onto an open terrace), one at a time, keeping each that applies cleanly."""
+    from pydantic import TypeAdapter
+    from app.geometry.operations import Operation, apply_operations
+    from app.geometry.suggest import _window_for, suggestions, terrace_access, ventilation_table
+    ops_of = TypeAdapter(list[Operation])
+    for _ in range(3):
+        d = derive_model(m)
+        vent = ventilation_table(m, d, 0.1)
+        todo = [s["proposal"]["ops"] for s in suggestions(m, d, vent, terrace_access(m, d)) if s.get("proposal")]
+        # openings a little under the 10 % guide: one more window or ventilator, as the app would suggest for none
+        todo += [[w[1]] for row in vent if row["status"] == "check" for w in [_window_for(m, row["room_id"])] if w]
+        if not todo:
+            break
+        for ops in todo:
+            m2, res = apply_operations(m, ops_of.validate_python(ops))
+            if all(r.ok for r in res):
+                m = m2
+    return m
+
+
+def _score(m: BuildingModel) -> tuple[int, int, int, int]:
+    """Lower is better: geometry errors, warnings, rule checks that would fail, suggestions left open."""
+    from app.geometry.suggest import suggestions, terrace_access, ventilation_table
+    from app.rules.engine import evaluate_rules
+    d = derive_model(m)
+    issues = validate_model(m, d)
+    probe = m.model_copy(deep=True)
+    probe.plot.local_body_type = "panchayat"  # the gallery is for everyone: judge it by the Panchayat rules
+    fails = sum(r["status"] == "fail" or r["indicative"] == "fail" for r in evaluate_rules(probe, derive_model(probe))["results"])
+    left = len(suggestions(m, d, ventilation_table(m, d, 0.1), terrace_access(m, d)))
+    return (sum(i["severity"] == "error" for i in issues), sum(i["severity"] == "warning" for i in issues), fails, left)
+
+
 def _make(t) -> dict | None:
-    m = None
-    for seed in (11, 3, 7, 21):  # first layout without geometry errors
+    best, best_score = None, None
+    for seed in (11, 3, 7, 21, 5, 13, 17, 29):  # the cleanest of these layouts, after the app's own fixes
         res = generate_layouts(_brief(t), count=1, seed=seed)
         if not res.models:
-            return None
-        m = res.models[0]
-        if not any(e["severity"] == "error" for e in validate_model(m, derive_model(m))):
+            continue
+        m = _polish(res.models[0])
+        sc = _score(m)
+        if sc[0] == 0 and (best_score is None or sc < best_score):
+            best, best_score = m, sc
+        if best_score == (0, 0, 0, 0):
             break
-    else:
+    if best is None:
         return None
+    m = best
     m.project.name = t[1]
     # no well, tanks, pits or trees: the owner adds the ones they want (step 2, "Outside the house")
     d = derive_model(m)
@@ -111,7 +153,7 @@ def _make(t) -> dict | None:
 
 def gallery() -> list[dict]:
     out = []
-    for t in TEMPLATES:
+    for t in (x for x in TEMPLATES if x[0] not in HIDDEN):
         dsn = design(t[0])
         if dsn:
             out.append({k: v for k, v in dsn.items() if k != "model"})

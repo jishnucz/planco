@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, signOut, type Me } from "../api";
 import { useLang } from "../i18n";
+import { replayTour } from "./Tour";
 
 let mine: Promise<Me> | null = null;  // one /me request shared by every header; cleared when the session ends
 export const forgetMe = () => { mine = null; };
@@ -38,6 +39,7 @@ export function AccountMenu() {
             ))}
           </div>
           <button role="menuitem" className="list-item" onClick={() => { setOpen(false); window.location.hash = "#/profile"; }}>{t("profileSettings")}</button>
+          <button role="menuitem" className="list-item" onClick={() => { setOpen(false); replayTour(); }}>{t("tourAgain")}</button>
           <button role="menuitem" className="list-item" onClick={() => { setOpen(false); forgetMe(); void signOut(); }}>{t("signOut")}</button>
         </div>
       )}

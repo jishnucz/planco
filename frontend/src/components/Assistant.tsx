@@ -52,7 +52,8 @@ export function AssistantPanel({ projectId, busy, onApplyOps, onUseAlternative, 
     api.chat(projectId).then((rows) => setEntries(rows.map((r) => (r.role === "user" ? { role: "user", text: r.text } : { role: "assistant", text: r.text })))).catch(() => undefined);
     api.health().then((h) => setProvider(h.ai_provider)).catch(() => undefined);
   }, [projectId]);
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [entries, thinking]);
+  // the latest message in view: scroll the chat's own box only (scrollIntoView also scrolled the page away from the plan on phones)
+  useEffect(() => { const box = end.current?.closest(".tab-body"); if (box) box.scrollTop = box.scrollHeight; }, [entries, thinking]);
 
   const send = async (msg: string) => {
     const m = msg.trim();

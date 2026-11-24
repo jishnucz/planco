@@ -10,7 +10,11 @@ export default defineConfig({
   timeout: 180_000,
   workers: 1, // the suites share the seeded demo account
   expect: { timeout: 20_000 },
-  use: { baseURL: `http://127.0.0.1:${PORT}`, viewport: { width: 1440, height: 900 }, acceptDownloads: true },
+  use: {
+    baseURL: `http://127.0.0.1:${PORT}`, viewport: { width: 1440, height: 900 }, acceptDownloads: true,
+    // the first-time guide is tested on its own (tour.spec.ts); elsewhere it is already seen
+    storageState: { cookies: [], origins: [{ origin: `http://127.0.0.1:${PORT}`, localStorage: [{ name: "kbp.tour", value: "done" }] }] },
+  },
   webServer: {
     command: process.platform === "win32"
       ? "..\\backend\\.venv\\Scripts\\python -m uvicorn app.main:build --factory --port " + PORT + " --app-dir ../backend"

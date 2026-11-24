@@ -27,6 +27,26 @@ import { MeasuredPlot, type ShapeResult } from "./PlotShape";
 import { DEFAULT_LAYERS, PlanThumbnail } from "./PlanDrawing";
 import { FURNITURE, inRing, type PlacedItem } from "../house3d";
 import { LengthInput } from "./Inspector";
+import { Tour, tourSeen, type TourStep } from "./Tour";
+
+// the first-time guide: the real controls, one bubble each (English, Malayalam)
+const TOUR: TourStep[] = [
+  { at: ".easy-rail, .easy-steps", title: ["Your plan, step by step", "ഘട്ടം ഘട്ടമായി നിങ്ങളുടെ പ്ലാൻ"],
+    text: ["Site, House, Changes, Colours and Drawings. Open a step to change it; Drawings has the PDF for the Panchayat and the CAD file for your engineer.",
+      "സൈറ്റ്, വീട്, മാറ്റങ്ങൾ, നിറങ്ങൾ, ഡ്രോയിംഗുകൾ. മാറ്റം വരുത്താൻ ഒരു ഘട്ടം തുറക്കുക; ഡ്രോയിംഗുകളിൽ പഞ്ചായത്തിനുള്ള PDF-ഉം എഞ്ചിനീയർക്കുള്ള CAD ഫയലും ഉണ്ട്."] },
+  { at: ".easy-view-switch", title: ["Plan or 3D", "പ്ലാൻ അല്ലെങ്കിൽ 3D"],
+    text: ["Switch between the drawing and the house in 3D. In 3D you can walk inside and see the sun at any time of day.",
+      "ഡ്രോയിംഗും 3D വീടും തമ്മിൽ മാറാം. 3D-യിൽ വീടിനുള്ളിലൂടെ നടക്കാം, ഏത് സമയത്തെയും വെയിൽ കാണാം."] },
+  { at: ".easy-view", title: ["Tap a room to change it", "മുറി മാറ്റാൻ അതിൽ തൊടുക"],
+    text: ["Make it bigger or smaller, rename it, swap it with another room or add furniture. Every change can be undone.",
+      "വലുതാക്കാം, ചെറുതാക്കാം, പേര് മാറ്റാം, മറ്റൊരു മുറിയുമായി മാറ്റാം, ഫർണിച്ചർ ചേർക്കാം. ഏത് മാറ്റവും തിരിച്ചെടുക്കാം."] },
+  { at: ".toolbar-tools", title: ["Undo, and problems on site", "തിരിച്ചെടുക്കലും സൈറ്റ് പ്രശ്നങ്ങളും"],
+    text: ["Undo takes back the last change. Site problems: note what you find on the building site, with photos, for the contractor.",
+      "‘തിരിച്ചെടുക്കുക’ അവസാനത്തെ മാറ്റം മാറ്റും. ‘സൈറ്റ് പ്രശ്നങ്ങൾ’: നിർമ്മാണ സ്ഥലത്ത് കണ്ടത് ഫോട്ടോ സഹിതം കോൺട്രാക്ടർക്കായി കുറിച്ചുവെക്കാം."] },
+  { at: ".easy-shell .account", title: ["Language and settings", "ഭാഷയും ക്രമീകരണങ്ങളും"],
+    text: ["English or മലയാളം, your profile, and this guide again are in this menu.",
+      "English / മലയാളം, നിങ്ങളുടെ പ്രൊഫൈൽ, ഈ ഗൈഡ് വീണ്ടും: എല്ലാം ഈ മെനുവിൽ."] },
+];
 
 const FT = 304.8;
 const COMMON_SETBACKS = { front: 3000, rear: 1500, left: 1200, right: 1000 };
@@ -68,6 +88,13 @@ export function EasyWorkspace({ projectId, onExit, onAdvanced }: { projectId: st
   const [open, setOpen] = useState(1);
   const [view, setView] = useState<"2d" | "3d" | "source">("2d");
   const [problems, setProblems] = useState(false);
+  const [tour, setTour] = useState(false);
+  useEffect(() => {  // the guide, once, after the plan has drawn; again when asked from the account menu
+    const t0 = tourSeen() ? 0 : window.setTimeout(() => setTour(true), 900);
+    const again = () => setTour(true);
+    window.addEventListener("kbp-tour", again);
+    return () => { window.clearTimeout(t0); window.removeEventListener("kbp-tour", again); };
+  }, []);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [packs, setPacks] = useState<Pack[]>([]);
   const [vision, setVision] = useState(false);
@@ -171,6 +198,7 @@ export function EasyWorkspace({ projectId, onExit, onAdvanced }: { projectId: st
   return (
     <div className="shell easy-shell">
       {problems && <SiteProblems projectId={projectId} derived={derived} onClose={() => setProblems(false)} />}
+      {tour && <Tour steps={TOUR} onClose={() => setTour(false)} />}
       {board && <PresentationBoard model={model} derived={derived} onClose={() => setBoard(false)} />}
       <header className="toolbar">
         <button className="btn ghost sm" onClick={onExit}>← {t("back")}</button>

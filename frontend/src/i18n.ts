@@ -272,6 +272,7 @@ const T = {
   show_trees: { en: "Trees", ml: "മരങ്ങൾ" },
   show_lights: { en: "Lights & fans", ml: "ലൈറ്റും ഫാനും" },
   evening: { en: "Evening (lights on)", ml: "സന്ധ്യ (ലൈറ്റ് ഓൺ)" },
+  tourAgain: { en: "Show the guide again", ml: "ഗൈഡ് വീണ്ടും കാണിക്കുക" },
   sunMonth: { en: "Sun and shadow: month", ml: "വെയിലും നിഴലും: മാസം" },
   sunUsual: { en: "Sun: usual light", ml: "വെയിൽ: സാധാരണ" },
   sunIn: { en: "Sun in", ml: "വെയിൽ:" },

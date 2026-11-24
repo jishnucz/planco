@@ -11,7 +11,7 @@ test("house pictures: from the home page to pictures of every side and the pictu
   await page.getByTestId("tool-pictures").click();
   await expect(page.getByRole("heading", { name: "From one of my plans" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Try with a sample house" })).toBeVisible();
-  await page.getByRole("button", { name: /Compact 2-bedroom/ }).first().click();
+  await page.getByRole("button", { name: /Spacious 3-bedroom/ }).first().click();
   await expect(page.getByTestId("pics-sheet")).toBeVisible({ timeout: 240_000 });
   for (const k of ["hero", "corner", "rear", "front", "back", "left", "side", "top", "evening"]) {
     await expect(page.getByTestId(`pic-${k}`).locator("img")).toHaveAttribute("src", /^data:image\/png/);

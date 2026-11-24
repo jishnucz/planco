@@ -19,13 +19,13 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app ./app
 # the gallery designs, made once here: a small server needs many minutes for them, and a free host wipes its disk on restart
 ENV KBP_DESIGN_CACHE=/app/backend/design_cache
-RUN KBP_NO_ENV_FILE=1 KBP_AI_PROVIDER=offline KBP_DATA_DIR=/tmp/build-data     python -c "from app.designs import TEMPLATES, gallery; n = len(gallery()); assert n == len(TEMPLATES), n; print(n, 'gallery designs made')"
+RUN KBP_NO_ENV_FILE=1 KBP_AI_PROVIDER=offline KBP_DATA_DIR=/tmp/build-data     python -c "from app.designs import HIDDEN, TEMPLATES, gallery; n = len(gallery()); assert n == len(TEMPLATES) - len(HIDDEN), n; print(n, 'gallery designs made')"
 COPY --from=web /web/dist /app/frontend/dist
 RUN useradd --create-home planco && mkdir -p /data && chown planco /data
 USER planco
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s \
   CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '8000') + '/api/health', timeout=4)"
-# behind the HTTPS proxy: trust its X-Forwarded-* headers so the visitor's address is seen (sign-up / demo limits use it)
+# X-Forwarded-For is not trusted (a visitor can fake its start): the app reads the visitor's address itself (main._ip).
 # PORT: set by hosts such as Render; 8000 otherwise
-CMD uvicorn app.main:build --factory --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips "*"
+CMD uvicorn app.main:build --factory --host 0.0.0.0 --port ${PORT:-8000}
