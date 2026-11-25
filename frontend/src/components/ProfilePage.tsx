@@ -248,8 +248,8 @@ function YourData() {
 
 const K = {
   title: ["Your AI key (optional)", "നിങ്ങളുടെ AI കീ (ഐച്ഛികം)"],
-  help: ["With your own key from one of these services (most have a free tier), the assistant understands plain sentences, reads photos of hand sketches and, with Gemini, makes lifelike pictures. Without a key, plans, checks, 3D and drawings all still work.",
-    "ഈ സേവനങ്ങളിലൊന്നിന്റെ നിങ്ങളുടെ സ്വന്തം കീ ഉണ്ടെങ്കിൽ (മിക്കതിനും സൗജന്യ പ്ലാനുണ്ട്) അസിസ്റ്റന്റ് സാധാരണ വാക്യങ്ങൾ മനസ്സിലാക്കും, കൈകൊണ്ട് വരച്ച സ്കെച്ചിന്റെ ഫോട്ടോ വായിക്കും, Gemini ഉപയോഗിച്ച് യഥാർത്ഥം പോലുള്ള ചിത്രങ്ങളും ഉണ്ടാക്കും. കീ ഇല്ലെങ്കിലും പ്ലാൻ, പരിശോധനകൾ, 3D, ഡ്രോയിംഗുകൾ എല്ലാം പ്രവർത്തിക്കും."],
+  help: ["With your own key from one of these services (Gemini and Groq have a free tier; Claude and OpenRouter are paid by use), the assistant understands plain sentences, reads photos of hand sketches and, with Gemini, makes lifelike pictures. Without a key, plans, checks, 3D and drawings all still work.",
+    "ഈ സേവനങ്ങളിലൊന്നിന്റെ നിങ്ങളുടെ സ്വന്തം കീ ഉണ്ടെങ്കിൽ (Gemini-ക്കും Groq-നും സൗജന്യ പ്ലാനുണ്ട്; Claude-ഉം OpenRouter-ഉം ഉപയോഗത്തിനനുസരിച്ച് പണം ഈടാക്കും) അസിസ്റ്റന്റ് സാധാരണ വാക്യങ്ങൾ മനസ്സിലാക്കും, കൈകൊണ്ട് വരച്ച സ്കെച്ചിന്റെ ഫോട്ടോ വായിക്കും, Gemini ഉപയോഗിച്ച് യഥാർത്ഥം പോലുള്ള ചിത്രങ്ങളും ഉണ്ടാക്കും. കീ ഇല്ലെങ്കിലും പ്ലാൻ, പരിശോധനകൾ, 3D, ഡ്രോയിംഗുകൾ എല്ലാം പ്രവർത്തിക്കും."],
   privacy: ["Your plans, messages and photos are sent to the service you choose. On a free key the service may use them to improve its products (Google says so for Gemini's free tier). Your key is stored encrypted, is used only for your own requests, and is never shown again.",
     "നിങ്ങളുടെ പ്ലാനുകളും സന്ദേശങ്ങളും ഫോട്ടോകളും നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന സേവനത്തിലേക്ക് അയയ്ക്കും. സൗജന്യ കീ ആണെങ്കിൽ ആ സേവനം അവ സ്വന്തം ഉൽപ്പന്നങ്ങൾ മെച്ചപ്പെടുത്താൻ ഉപയോഗിച്ചേക്കാം (Gemini-യുടെ സൗജന്യ പ്ലാനിനെക്കുറിച്ച് Google അങ്ങനെ പറയുന്നു). നിങ്ങളുടെ കീ എൻക്രിപ്റ്റ് ചെയ്ത് സൂക്ഷിക്കും, നിങ്ങളുടെ അഭ്യർത്ഥനകൾക്ക് മാത്രം ഉപയോഗിക്കും, പിന്നീട് ഒരിക്കലും കാണിക്കില്ല."],
   service: ["Service", "സേവനം"],
@@ -266,6 +266,7 @@ const K = {
 } as const;
 const GET_KEY: Record<string, string> = {
   gemini: "https://aistudio.google.com/apikey", groq: "https://console.groq.com/keys",
+  anthropic: "https://console.anthropic.com/settings/keys", openrouter: "https://openrouter.ai/settings/keys",
   nvidia: "https://build.nvidia.com", huggingface: "https://huggingface.co/settings/tokens",
 };
 

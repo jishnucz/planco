@@ -254,7 +254,7 @@ export function SetupDialog({ model, onClose, onSave, busy }: {
                     <select className="input" value={rq.type} onChange={(e) => set((m) => { m.requirements.room_requests[i].type = e.target.value as RoomType; })}>
                       {["bedroom", "living", "dining", "kitchen", "work_area", "bath", "staircase", "sitout", "study", "prayer", "store", "other"].map((t) => <option key={t} value={t}>{t.replace("_", " ")}</option>)}
                     </select></label>
-                  <label className="field" style={{ width: 150 }}>Name<input className="input" value={rq.name} placeholder="Master Bedroom" onChange={(e) => set((m) => { m.requirements.room_requests[i].name = e.target.value; })} /></label>
+                  <label className="field" style={{ width: 150 }}>Name<input className="input" value={rq.name} placeholder="Main bedroom" onChange={(e) => set((m) => { m.requirements.room_requests[i].name = e.target.value; })} /></label>
                   <div style={{ width: 120 }}><LengthInput label="Width (frontage)" value={rq.clear_width} units={units} onCommit={(mm) => set((m) => { m.requirements.room_requests[i].clear_width = mm; })} /></div>
                   <div style={{ width: 120 }}><LengthInput label="Depth" value={rq.clear_depth} units={units} onCommit={(mm) => set((m) => { m.requirements.room_requests[i].clear_depth = mm; })} /></div>
                   <button className="btn sm danger" onClick={() => set((m) => { m.requirements.room_requests.splice(i, 1); })}>Remove</button>

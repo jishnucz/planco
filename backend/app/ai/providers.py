@@ -78,7 +78,8 @@ class AnthropicProvider:
         import anthropic
 
         self.anthropic = anthropic
-        self.client = anthropic.Anthropic()
+        from app.ai.llm import anthropic_client
+        self.client = anthropic_client()  # the person's own Claude key when they saved one
         self.model = model
 
     def _call(self, messages: list[dict]):

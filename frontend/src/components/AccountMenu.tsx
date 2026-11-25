@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, signOut, type Me } from "../api";
 import { useLang } from "../i18n";
+import { FeedbackDialog } from "./Feedback";
 import { replayTour } from "./Tour";
 
 let mine: Promise<Me> | null = null;  // one /me request shared by every header; cleared when the session ends
@@ -13,6 +14,7 @@ export function AccountMenu() {
   const [lang, setLang, t] = useLang();
   const [me, setMe] = useState<Me | null>(null);
   const [open, setOpen] = useState(false);
+  const [fb, setFb] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { (mine ??= api.me()).then(setMe).catch(() => { mine = null; }); }, []);
   useEffect(() => {
@@ -40,10 +42,12 @@ export function AccountMenu() {
           </div>
           <button role="menuitem" className="list-item" onClick={() => { setOpen(false); window.location.hash = "#/profile"; }}>{t("profileSettings")}</button>
           {!me?.demo && <button role="menuitem" className="list-item" onClick={() => { setOpen(false); window.location.hash = "#/profile/ai"; }}>{t("aiKeyMenu")}</button>}
+          <button role="menuitem" className="list-item" onClick={() => { setOpen(false); setFb(true); }}>{t("fbMenu")}</button>
           <button role="menuitem" className="list-item" onClick={() => { setOpen(false); replayTour(); }}>{t("tourAgain")}</button>
           <button role="menuitem" className="list-item" onClick={() => { setOpen(false); forgetMe(); void signOut(); }}>{t("signOut")}</button>
         </div>
       )}
+      {fb && <FeedbackDialog onClose={() => { setFb(false); box.current?.querySelector<HTMLElement>("button")?.focus(); }} />}
     </div>
   );
 }

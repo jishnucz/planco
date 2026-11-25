@@ -1,13 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, setToken, type Design } from "../api";
 import { useLang } from "../i18n";
 import { BeforeAfter } from "./BeforeAfter";
+import { FeedbackDialog } from "./Feedback";
 import { Gallery, TITLE_ML } from "./Gallery";
 import { PlanThumbnail } from "./PlanDrawing";
 
 // the landing and sign-in pages' own words, English and Malayalam
 const W = {
   navWhy: ["Why PlanCo", "എന്തുകൊണ്ട്"], navHow: ["How it works", "എങ്ങനെ"], navFeatures: ["Features", "സൗകര്യങ്ങൾ"], navTemplates: ["Designs", "ഡിസൈനുകൾ"], navFaq: ["FAQ", "ചോദ്യങ്ങൾ"],
+  seeTitle: ["From a hand sketch to a house you can see", "കൈകൊണ്ട് വരച്ച സ്കെച്ചിൽ നിന്ന് കാണാൻ കഴിയുന്ന വീട് വരെ"],
+  seeSub: ["24 seconds: a plain sketch becomes a checked plan, a house in 3D and a sheet to share.", "24 സെക്കൻഡിൽ: ഒരു സാധാരണ സ്കെച്ച് പരിശോധിച്ച പ്ലാനും 3D വീടും പങ്കുവെക്കാവുന്ന ഷീറ്റുമാകുന്നു."],
+  seeAlt: ["Demo video, no sound: a hand sketch of a 2-bedroom house, the plan PlanCo draws from it, its checks, the house in 3D by day and evening, and the sheet to share.",
+    "ഡെമോ വീഡിയോ, ശബ്ദമില്ല: 2 കിടപ്പുമുറി വീടിന്റെ കൈകൊണ്ട് വരച്ച സ്കെച്ച്, അതിൽ നിന്ന് PlanCo വരയ്ക്കുന്ന പ്ലാൻ, അതിന്റെ പരിശോധനകൾ, പകലും സന്ധ്യയ്ക്കുമുള്ള 3D വീട്, പങ്കുവെക്കാനുള്ള ഷീറ്റ്."],
   heroTitle: ["Your house plan, checked before it goes for approval.", "നിങ്ങളുടെ വീടിന്റെ പ്ലാൻ, അംഗീകാരത്തിന് പോകും മുമ്പേ പരിശോധിച്ച്."],
   heroText: ["Type your plot size or photograph a hand sketch. PlanCo draws the plan, checks it against the building rules, shows it in 3D, and prepares the 1:100 drawings, the estimate and the permit papers for your engineer to sign.", "പ്ലോട്ടിന്റെ അളവ് ടൈപ്പ് ചെയ്യുക, അല്ലെങ്കിൽ കൈകൊണ്ട് വരച്ച സ്കെച്ചിന്റെ ഫോട്ടോ എടുക്കുക. PlanCo പ്ലാൻ വരയ്ക്കുന്നു, കെട്ടിട നിയമങ്ങൾ പ്രകാരം പരിശോധിക്കുന്നു, 3D-ൽ കാണിക്കുന്നു, എഞ്ചിനീയർക്ക് ഒപ്പിടാനുള്ള 1:100 ഡ്രോയിംഗുകളും എസ്റ്റിമേറ്റും പെർമിറ്റ് രേഖകളും തയ്യാറാക്കുന്നു."],
   freeAccount: ["Create a free account", "സൗജന്യ അക്കൗണ്ട് ഉണ്ടാക്കുക"],
@@ -50,7 +55,7 @@ const W = {
   f3: ["The permit drawing set", "പെർമിറ്റിനുള്ള ഡ്രോയിംഗ്"], f3t: ["Plan, elevation, section and site plan at 1:100 with the title block, as PDF, AutoCAD DXF and SVG.", "പ്ലാൻ, എലിവേഷൻ, സെക്ഷൻ, സൈറ്റ് പ്ലാൻ 1:100-ൽ, ടൈറ്റിൽ ബ്ലോക്കോടെ: PDF, AutoCAD DXF, SVG."],
   f4: ["See it in 3D, day or dusk", "3D-ൽ കാണുക, പകലോ സന്ധ്യയോ"], f4t: ["Walk inside, take the roof off, and make pictures of every side for the owner, the family or the bank.", "അകത്ത് നടക്കുക, മേൽക്കൂര മാറ്റുക, ഉടമയ്ക്കും കുടുംബത്തിനും ബാങ്കിനും എല്ലാ വശത്തുനിന്നുമുള്ള ചിത്രങ്ങൾ."],
   f5: ["Estimate, fees and after the permit", "എസ്റ്റിമേറ്റ്, ഫീസ്, പെർമിറ്റിന് ശേഷം"], f5t: ["The construction cost the K-SMART form asks for, the permit fees and labour cess, then the plinth and completion steps and the property tax.", "K-SMART ഫോമിൽ ചോദിക്കുന്ന നിർമ്മാണ ചെലവ്, പെർമിറ്റ് ഫീസ്, തൊഴിലാളി സെസ്; പിന്നെ പ്ലിന്ത്, പൂർത്തീകരണ ഘട്ടങ്ങൾ, കെട്ടിട നികുതി."],
-  f6: ["Vastu, if your family asks", "വാസ്തു, കുടുംബം ചോദിച്ചാൽ"], f6t: ["See where the kitchen, bedrooms, toilets, pooja room, stairs and main door sit against common Vastu guidance. Nothing moves unless you move it.", "അടുക്കള, കിടപ്പുമുറികൾ, ടോയ്‌ലറ്റ്, പൂജാമുറി, കോണി, പ്രധാന വാതിൽ എന്നിവ സാധാരണ വാസ്തു നിർദ്ദേശപ്രകാരം എവിടെയെന്ന് കാണുക. നിങ്ങൾ മാറ്റാതെ ഒന്നും മാറില്ല."],
+  f6: ["Vastu, if your family asks", "വാസ്തു, കുടുംബം ചോദിച്ചാൽ"], f6t: ["See where the kitchen, bedrooms, toilets, prayer room, stairs and main door sit against common Vastu guidance. Nothing moves unless you move it.", "അടുക്കള, കിടപ്പുമുറികൾ, ടോയ്‌ലറ്റ്, പ്രാർത്ഥനാ മുറി, കോണി, പ്രധാന വാതിൽ എന്നിവ സാധാരണ വാസ്തു നിർദ്ദേശപ്രകാരം എവിടെയെന്ന് കാണുക. നിങ്ങൾ മാറ്റാതെ ഒന്നും മാറില്ല."],
   ctaTitle: ["Start your next project with PlanCo.", "അടുത്ത പ്രോജക്റ്റ് PlanCo-യിൽ തുടങ്ങൂ."],
   ctaText: ["Start from your plot size or a sketch. A free account is all you need.", "പ്ലോട്ടിന്റെ അളവിൽ നിന്നോ സ്കെച്ചിൽ നിന്നോ തുടങ്ങുക. ഒരു സൗജന്യ അക്കൗണ്ട് മതി."],
   welcome: ["Welcome back", "വീണ്ടും സ്വാഗതം"], welcomeSub: ["Sign in to open your house plans.", "നിങ്ങളുടെ പ്ലാനുകൾ തുറക്കാൻ ലോഗിൻ ചെയ്യുക."],
@@ -73,6 +78,57 @@ export function LangSwitch() {
       <button aria-pressed={lang === "ml"} onClick={() => setLang("ml")}>മലയാളം</button>
     </div>
   );
+}
+
+/** Signed out: a Settings button with the language inside it (signed in, the account menu holds the same choice). */
+export function GuestSettings() {
+  const [lang, setLang, t] = useLang();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    box.current?.querySelector<HTMLElement>("[role=menuitemradio][aria-checked=true]")?.focus();
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); box.current?.querySelector<HTMLElement>("button")?.focus(); } };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  return (
+    <div className="account guest-settings" ref={box}>
+      <button className="btn guest-settings-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+          <circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+        </svg>
+        <span>{t("settings")}</span>
+      </button>
+      {open && (
+        <div className="menu account-menu" role="menu" aria-label={t("settings")}>
+          <div className="account-lang" role="group" aria-label={t("language")}>
+            <span className="tiny muted">{t("language")}</span>
+            {([["en", "English"], ["ml", "മലയാളം"]] as const).map(([l, label]) => (
+              <button key={l} role="menuitemradio" aria-checked={lang === l} className="list-item" onClick={() => { setLang(l); setOpen(false); }}>{label}</button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The 24-second demo (made from the app's own screens): plays muted while on screen; not by itself for people who
+ *  asked their device for less motion; the controls pause it. */
+function DemoVideo({ label }: { label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => undefined); else v.pause(); }, { threshold: 0.4 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return <video ref={ref} className="land-video" src="/media/planco-demo.webm" poster="/media/planco-demo-poster.jpg" muted loop playsInline controls
+    preload="metadata" width={1280} height={720} aria-label={label} data-testid="demo-video" />;
 }
 
 function useWords() {
@@ -105,8 +161,8 @@ const WHY: [WKey, WKey, WKey, WKey, WKey][] = [
 const FAQ: [[string, string], [string, string]][] = [
   [["Is it really free?", "Yes. PlanCo runs on your own computer or your office's server. Reading photos of sketches uses an AI service with its own free allowance; when that runs out, you can still type the sizes."],
    ["ഇത് ശരിക്കും സൗജന്യമാണോ?", "അതെ. PlanCo നിങ്ങളുടെ സ്വന്തം കമ്പ്യൂട്ടറിലോ ഓഫീസ് സെർവറിലോ പ്രവർത്തിക്കുന്നു. സ്കെച്ചുകളുടെ ഫോട്ടോ വായിക്കാൻ സ്വന്തം സൗജന്യ പരിധിയുള്ള ഒരു AI സേവനം ഉപയോഗിക്കുന്നു; അത് തീർന്നാലും അളവുകൾ ടൈപ്പ് ചെയ്യാം."]],
-  [["Does it follow Vastu?", "It shows where the kitchen, bedrooms, toilets, pooja room, stairs and main door sit against common Vastu guidance, so you can discuss it with your Sthapathi. It never moves rooms for Vastu by itself, and Kerala's Thachu Shastra can differ."],
-   ["വാസ്തു നോക്കുമോ?", "അടുക്കള, കിടപ്പുമുറികൾ, ടോയ്‌ലറ്റ്, പൂജാമുറി, കോണി, പ്രധാന വാതിൽ എന്നിവ സാധാരണ വാസ്തു നിർദ്ദേശപ്രകാരം എവിടെയെന്ന് കാണിക്കുന്നു; അത് സ്ഥപതിയുമായി ചർച്ച ചെയ്യാം. വാസ്തുവിനായി ആപ്പ് സ്വയം മുറികൾ മാറ്റില്ല; കേരളത്തിലെ തച്ചുശാസ്ത്രം വ്യത്യസ്തമാകാം."]],
+  [["Does it follow Vastu?", "It shows where the kitchen, bedrooms, toilets, prayer room, stairs and main door sit against common Vastu guidance, so you can discuss it with your Sthapathi. It never moves rooms for Vastu by itself, and Kerala's Thachu Shastra can differ."],
+   ["വാസ്തു നോക്കുമോ?", "അടുക്കള, കിടപ്പുമുറികൾ, ടോയ്‌ലറ്റ്, പ്രാർത്ഥനാ മുറി, കോണി, പ്രധാന വാതിൽ എന്നിവ സാധാരണ വാസ്തു നിർദ്ദേശപ്രകാരം എവിടെയെന്ന് കാണിക്കുന്നു; അത് സ്ഥപതിയുമായി ചർച്ച ചെയ്യാം. വാസ്തുവിനായി ആപ്പ് സ്വയം മുറികൾ മാറ്റില്ല; കേരളത്തിലെ തച്ചുശാസ്ത്രം വ്യത്യസ്തമാകാം."]],
   [["Is the drawing approved or ready to submit?", "No. It is a draft. A registered engineer or licensee must check it, sign it and submit it on K-SMART. The rule checks are a help, not an approval."],
    ["ഡ്രോയിംഗ് അംഗീകരിച്ചതാണോ, സമർപ്പിക്കാൻ തയ്യാറാണോ?", "അല്ല. ഇത് ഒരു കരടാണ്. രജിസ്റ്റേർഡ് എഞ്ചിനീയറോ ലൈസൻസിയോ പരിശോധിച്ച് ഒപ്പിട്ട് K-SMART-ൽ സമർപ്പിക്കണം. നിയമ പരിശോധനകൾ ഒരു സഹായമാണ്, അംഗീകാരമല്ല."]],
   [["Will the app change my plan?", "Not on its own. When a check finds a problem it suggests a fix; nothing changes until you press Apply, and Undo always works. The drawing you uploaded is kept unchanged."],
@@ -125,6 +181,7 @@ const scrollTo = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); 
 /** The public home page: what the app does, for a first-time visitor. */
 export function Landing() {
   const { t, w, lang } = useWords();
+  const [contact, setContact] = useState(false);
   return (
     <div className="brand land">
       <header className="land-nav">
@@ -138,7 +195,7 @@ export function Landing() {
             <a href="#faq" onClick={scrollTo("faq")}>{w("navFaq")}</a>
           </nav>
           <div className="land-auth">
-            <LangSwitch />
+            <GuestSettings />
             <button className="btn land-signin" onClick={() => go("#/login")}>{t("signIn")}</button>
             <button className="btn land-join" onClick={() => go("#/register")}>{t("createAccount")}</button>
           </div>
@@ -160,6 +217,11 @@ export function Landing() {
           </div>
           <figure className="land-hero-pic"><img src="/home/hero.jpg" alt="A contemporary two-storey house with its lights on at dusk" /></figure>
         </div>
+      </section>
+
+      <section className="land-sec" id="see" aria-labelledby="see-h">
+        <div className="sec-head"><h2 id="see-h" className="brand-h2">{w("seeTitle")}</h2><p className="brand-sub">{w("seeSub")}</p></div>
+        <DemoVideo label={w("seeAlt")} />
       </section>
 
       <section className="land-sec" id="why" aria-labelledby="why-h">
@@ -253,10 +315,12 @@ export function Landing() {
           <div className="col small" style={{ gap: 6 }}>
             <a href="#/login">{t("signIn")}</a><a href="#/register">{t("createAccount")}</a>
             <a href="#/privacy">{w("privacy")}</a><a href="#/terms">{w("terms")}</a>
+            <button className="link-btn" onClick={() => setContact(true)}>{t("contactUs")}</button>
           </div>
           <span className="tiny land-credits">{t("heroCredit")}</span>
         </div>
       </footer>
+      {contact && <FeedbackDialog guest onClose={() => setContact(false)} />}
     </div>
   );
 }
@@ -289,7 +353,7 @@ export function AuthPage({ mode, onDone, notice }: { mode: "login" | "register";
         </div>
       </aside>
       <main className="auth-main">
-        <div className="auth-top"><a className="small" href="#/">← {w("backHome")}</a><LangSwitch /></div>
+        <div className="auth-top"><a className="small" href="#/">← {w("backHome")}</a><GuestSettings /></div>
         <form className="auth-card col" onSubmit={submit}>
           <h1>{login ? w("welcome") : w("join")}</h1>
           <p className="muted">{login ? w("welcomeSub") : w("joinSub")}</p>

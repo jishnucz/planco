@@ -17,6 +17,7 @@ import { CadCanvas, type Selection } from "./CadCanvas";
 import { House3D, SCHEMES, storedScheme, storeScheme } from "./House3D";
 import { ChecksCard } from "./ChecksCard";
 import { VastuCard, vastuShort } from "./VastuCard";
+import { RoomSizesCard } from "./RoomSizesCard";
 import { ProjectName } from "./ProjectName";
 import { ApprovedDrawing } from "./ApprovedDrawing";
 import { SiteProblems } from "./SiteProblems";
@@ -254,6 +255,7 @@ export function EasyWorkspace({ projectId, onExit, onAdvanced }: { projectId: st
           <StepCard n={3} open={open === 3} onToggle={() => setOpen(open === 3 ? 0 : 3)} t={t} title="step3" done={false}>
             <p className="small muted" style={{ margin: 0 }}>{t("step3Help")}</p>
             {hasHouse && <ChecksCard analysis={data.analysis} busy={busy} onOps={(ops) => runOps(ops, true)} />}
+            {hasHouse && <RoomSizesCard derived={derived} units={model.project.display_units} />}
             {hasHouse && <VastuCard derived={derived} northDeg={model.plot.north_angle_deg} />}
             {hasHouse && <EasyHistory projectId={projectId} revision={data.revision} busy={busy} onRestore={async (vid) => {
               const r = await guard(() => api.restoreVersion(projectId, vid));
@@ -809,7 +811,7 @@ function HouseStep({ model, busy, t, options, units, onDesign, onChoose, note }:
           <label key={k} className="check"><input type="checkbox" checked={r[k]} onChange={(e) => upd({ [k]: e.target.checked })} />{t(key)}</label>
         ))}
         {/* extra rooms the generator places next to the common rooms */}
-        {([["study", "Study", "studyRoom"], ["prayer", "Pooja room", "poojaRoom"], ["other", "Home theatre / gym", "extraRoom"]] as const).map(([type, name, key]) => {
+        {([["study", "Study", "studyRoom"], ["prayer", "Prayer room", "poojaRoom"], ["other", "Home theatre / gym", "extraRoom"]] as const).map(([type, name, key]) => {
           const on = r.room_requests.some((q) => q.type === type);
           return (
             <label key={type} className="check"><input type="checkbox" checked={on} onChange={(e) => upd({

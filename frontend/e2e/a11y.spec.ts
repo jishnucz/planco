@@ -36,6 +36,11 @@ test("the main screens have no serious accessibility problems", async ({ page, b
   await page.goto("/#/profile");
   await page.getByTestId("ai-key").waitFor();
   found.profile = await problems(page);
+  await page.locator(".account .avatar").first().click();
+  await page.getByRole("menuitem", { name: "Send feedback" }).click();
+  await page.getByTestId("feedback").waitFor();
+  found.feedback = await problems(page);
+  await page.keyboard.press("Escape");
   const client = await (await browser.newContext()).newPage();
   await client.goto(link);
   await client.getByText(/A house plan shared with you/).waitFor({ timeout: 30_000 });

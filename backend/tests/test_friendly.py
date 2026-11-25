@@ -110,7 +110,7 @@ def test_read_drawing_without_ai_service_is_explained(client, monkeypatch):
     p = client.post("/api/projects", json={"name": "x"}, headers=h).json()
     png = base64.b64encode(b"\x89PNG\r\n\x1a\nfake").decode()
     r = client.post(f"/api/projects/{p['id']}/read-drawing", json={"filename": "sketch.jpg", "content_base64": png}, headers=h)
-    assert r.status_code == 503 and "API key" in r.json()["detail"]
+    assert r.status_code == 503 and "Your AI key" in r.json()["detail"]
     r = client.post(f"/api/projects/{p['id']}/read-drawing", json={"filename": "plan.dwg", "content_base64": png}, headers=h)
     assert r.status_code == 422 and "Export > PDF" in r.json()["detail"]
     assert client.get("/api/health").json()["vision"] is False

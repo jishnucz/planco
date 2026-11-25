@@ -18,6 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 import mimetypes
+import re
 
 LOGIN_TRIES, LOGIN_WINDOW_S = 5, 15 * 60  # wrong passwords allowed per account in the window
 mimetypes.add_type("font/woff2", ".woff2")  # the interface fonts in frontend/public/fonts (Windows may not know the type)
@@ -55,7 +56,7 @@ from app.review import build_checklist
 from app.rules.completeness import check_completeness
 from app.jurisdictions import drawing_title, get_pack, list_packs, local_bodies
 from app.rules.engine import evaluate_rules, load_ruleset
-from app.storage.db import Artifact, AuditLog, ChatMessage, Database, PasswordReset, PlanComment, Project, Revision, SiteIssue, StoredFileMissing, Token, User, Version
+from app.storage.db import Artifact, AuditLog, ChatMessage, Database, Feedback, PasswordReset, PlanComment, Project, Revision, SiteIssue, StoredFileMissing, Token, User, Version
 
 log = logging.getLogger("kbp")
 OPS = TypeAdapter(list[Operation])
@@ -170,6 +171,18 @@ class ForgotBody(BaseModel):
 class ResetBody(BaseModel):
     token: str = Field(min_length=20, max_length=100)
     password: str = Field(min_length=8, max_length=200)
+
+
+class ContactBody(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    email: str = Field(min_length=5, max_length=200)
+    message: str = Field(min_length=1, max_length=2000)
+    website: str = Field(default="", max_length=200)  # hidden on the form: people leave it empty, spam robots fill it
+
+
+class FeedbackBody(BaseModel):
+    text: str = Field(min_length=3, max_length=2000)
+    page: str = Field(default="", max_length=100)
 
 
 class AIKeyBody(BaseModel):
@@ -529,8 +542,60 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
                                   "shared": bool(p.share_token), "model": p.model,
                                   "comments": [{"author": c.author, "text": c.text, "created_at": c.created_at.isoformat()}
                                                for c in s.scalars(select(PlanComment).where(PlanComment.project_id == p.id))]}
-                                 for p in projects]}
+                                 for p in projects],
+                    "feedback": [{"text": f.text, "page": f.page, "created_at": f.created_at.isoformat()}
+                                 for f in s.scalars(select(Feedback).where(Feedback.user_id == user.id).order_by(Feedback.id))]}
         return JSONResponse(data, headers={"Content-Disposition": 'attachment; filename="planco-my-data.json"'})
+
+    def _tell_owner(kind: str, name: str, email: str, text: str, page: str) -> None:
+        """E-mail a message to the app's owner, in the background. The address is only in the server's settings
+        (KBP_FEEDBACK_TO), never in the code or the pages; the sender's address goes in Reply-To."""
+        import os
+        import threading
+        from app import mail
+        to = os.environ.get("KBP_FEEDBACK_TO", "").strip()
+        if not to or not mail.configured():
+            return  # still kept in the database (python -m app.admin feedback)
+        def go():
+            try:
+                mail.send_mail(to, f"PlanCo {kind}: {name[:60]}", f"{kind} from {name} <{email}>\nPage: {page or '-'}\n\n{text}\n", reply_to=email)
+            except Exception as exc:  # noqa: BLE001 - the message is kept; the mail is a convenience
+                log.warning("could not e-mail the %s: %s", kind, type(exc).__name__)
+        threading.Thread(target=go, daemon=True).start()
+
+    EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+
+    @app.post("/api/contact")
+    def contact(body: ContactBody, request: Request, database: Database = Depends(get_db)):
+        """The contact form on the public pages: anyone can write to the people who make PlanCo."""
+        if body.website.strip():
+            return {"ok": True}  # a robot filled the hidden field: answer as usual, keep nothing
+        name, email, text = body.name.strip(), body.email.strip().lower(), body.message.strip()
+        if not name or any(ch in name for ch in "\r\n\t") or not EMAIL.fullmatch(email):
+            raise HTTPException(422, "Enter your name and a valid e-mail address, so we can reply.")
+        if len(text) < 10:
+            raise HTTPException(422, "Write a little more, so we can help.")
+        if _limited("contact-ip:" + _ip(request), 5) or _limited("contact-all", 200):
+            raise HTTPException(429, "Too many messages. Try again in an hour.")
+        with database.Session() as s:
+            s.add(Feedback(user_id=None, name=name, email=email, text=text, page="contact"))
+            s.commit()
+        _tell_owner("message", name, email, text, "contact form")
+        return {"ok": True}
+
+    @app.post("/api/feedback")
+    def send_feedback(body: FeedbackBody, user: User = Depends(current_user), database: Database = Depends(get_db)):
+        """A message to the app's owner: what is missing, what went wrong, what would help."""
+        text = body.text.strip()
+        if len(text) < 3:
+            raise HTTPException(422, "Write a few words first.")
+        if _limited("feedback:" + user.id, 10):
+            raise HTTPException(429, "Thank you, that is plenty for one hour. Try again later.")
+        with database.Session() as s:
+            s.add(Feedback(user_id=user.id, text=text, page=body.page.strip()))
+            s.commit()
+        _tell_owner("feedback", user.name or "(no name)", user.email, text, body.page.strip())
+        return {"ok": True}
 
     @app.post("/api/account/delete")
     def delete_account(body: DeleteAccountBody, user: User = Depends(current_user), database: Database = Depends(get_db)):
@@ -546,6 +611,7 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
                 s.execute(delete(AuditLog).where(AuditLog.project_id == p.id))
             s.execute(delete(Token).where(Token.user_id == user.id))
             s.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
+            s.execute(delete(Feedback).where(Feedback.user_id == user.id))
             s.delete(s.get(User, user.id))
             s.commit()
         for pid in folders:
@@ -1526,17 +1592,19 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
     @app.post("/api/ai/test")
     def ai_test(user: User = Depends(current_user)):
         """A real round trip to the configured AI service."""
-        from app.ai.llm import LLMError, OpenAICompatible, resolve
         with ai_using(userkeys.config_for(user.ai_keys)):  # test the person's own key when they saved one
-            cfg = resolve()
+            return _ai_round_trip()
+
+    def _ai_round_trip() -> dict:
+        from app.ai.llm import LLMError, OpenAICompatible, anthropic_client, resolve
+        cfg = resolve()
         if cfg.provider == "offline":
             return {"ok": False, "provider": "offline", "message": "No AI key is configured; the offline parser is used."}
         try:
             if cfg.provider == "anthropic":
                 import time
-                import anthropic
                 t0 = time.time()
-                r = anthropic.Anthropic().messages.create(model=cfg.model, max_tokens=64,
+                r = anthropic_client().messages.create(model=cfg.model, max_tokens=64,
                                                           messages=[{"role": "user", "content": "Reply with the word OK."}])
                 return {"ok": r.stop_reason != "refusal", "provider": cfg.label, "latency_ms": round((time.time() - t0) * 1000)}
             res = OpenAICompatible(cfg, timeout=60).ping()

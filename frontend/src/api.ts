@@ -83,6 +83,8 @@ export const api = {
     request<{ token: string; user: { email: string; name: string } }>("POST", "/api/auth/login", { email, password }),
   logout: () => request<{ ok: boolean }>("POST", "/api/auth/logout"),
   logoutAll: () => request<{ ok: boolean }>("POST", "/api/auth/logout-all"),
+  sendFeedback: (text: string, page: string) => request<{ ok: boolean }>("POST", "/api/feedback", { text, page }),
+  contact: (name: string, email: string, message: string, website: string) => request<{ ok: boolean }>("POST", "/api/contact", { name, email, message, website }),
   me: () => request<Me>("GET", "/api/auth/me"),
   health: () => request<{ ok: boolean; ai_provider: string; dwg_export: boolean; vision: boolean; demo_login: boolean; ai_pictures?: boolean }>("GET", "/api/health"),
   aiPicture: (id: string, image: string, style: "day" | "evening" | "monsoon") =>

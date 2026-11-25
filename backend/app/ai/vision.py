@@ -138,8 +138,8 @@ def read_drawing(data: bytes, media_type: str) -> DrawingReading:
     from app.ai.llm import LLMError, OpenAICompatible, resolve, to_images
     cfg = resolve()
     if cfg.provider == "offline":
-        raise VisionUnavailable("Reading photos and plans needs an AI service. Add an API key (Claude, Gemini, Groq, NVIDIA or Hugging Face) in "
-                                "backend/.env (see README); without it you can type the measurements in step 1.")
+        raise VisionUnavailable("Reading photos and plans needs an AI service: add your own AI key under Profile and settings, "
+                                "Your AI key (Gemini and Groq have free keys). Without it you can type the measurements in step 1.")
     if cfg.provider != "anthropic":
         from app.ai.llm import resolve_chain, worth_retrying_elsewhere
         errors = []
@@ -163,7 +163,8 @@ def read_drawing(data: bytes, media_type: str) -> DrawingReading:
 
     import anthropic
 
-    client = anthropic.Anthropic()
+    from app.ai.llm import anthropic_client
+    client = anthropic_client()  # the person's own Claude key when they saved one
     model = cfg.model
     b64 = base64.b64encode(data).decode()
     block = ({"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": b64}}

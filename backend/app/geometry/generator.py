@@ -1094,7 +1094,7 @@ def _two_storey_split(model: BuildingModel, ground_beds: int, count: int, seed: 
     ground_att = min(ground_beds, req.attached_baths - upper_att)
     upper_common = 1 if upper > upper_att else 0
     g = model.model_copy(deep=True)
-    # a study and a home theatre / gym go upstairs with the family living; the ground floor keeps the pooja room
+    # a study and a home theatre / gym go upstairs with the family living; the ground floor keeps the prayer room
     up_extra = [q for q in g.requirements.room_requests if q.type in (RoomType.study, RoomType.other) and not (q.clear_width and q.clear_depth)]
     g.requirements.room_requests = [q for q in g.requirements.room_requests if q not in up_extra]
     g.requirements.floors = 1

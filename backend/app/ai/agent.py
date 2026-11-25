@@ -84,8 +84,8 @@ class AnthropicAgentProvider:
 
     def __init__(self, model: str = config.ANTHROPIC_MODEL, client: Any = None, effort: Optional[str] = None):
         if client is None:
-            import anthropic
-            client = anthropic.Anthropic()
+            from app.ai.llm import anthropic_client
+            client = anthropic_client()  # the person's own Claude key when they saved one
         self.client = client
         self.model = model
         self.effort = effort or os.environ.get("KBP_AGENT_EFFORT", "high")

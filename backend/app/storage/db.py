@@ -145,6 +145,18 @@ class AuditLog(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class Feedback(Base):
+    """A message to the app's owner: "Send feedback" (signed in) or the contact form (anyone). Read with: python -m app.admin feedback."""
+    __tablename__ = "feedback"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[Optional[str]] = mapped_column(String(32), index=True, nullable=True)  # None: the contact form
+    name: Mapped[str] = mapped_column(String(100), default="")  # contact form only (an account has its own)
+    email: Mapped[str] = mapped_column(String(320), default="")
+    text: Mapped[str] = mapped_column(Text)
+    page: Mapped[str] = mapped_column(String(100), default="")
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 class ChatMessage(Base):
     __tablename__ = "chat_messages"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

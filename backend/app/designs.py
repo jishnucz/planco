@@ -26,7 +26,7 @@ TEMPLATES = [
     ("3bhk-40x55-2f", "3-bedroom, two storey, flat roof", (40, 55), "E", 6.0, 3, 3, 1, 2, False, "flat"),
     ("3bhk-35x60-2f", "3-bedroom, two storey, gabled roof", (35, 60), "S", 5.0, 3, 2, 1, 2, False, "gable"),
     ("4bhk-50x70-2f", "4-bedroom, two storey, hipped roof", (50, 70), "E", 6.0, 4, 3, 1, 2, False, "hip"),
-    ("kerala-traditional-3bhk", "Traditional: 3-bedroom, hipped roof, pooja room", (45, 60), "S", 4.0, 3, 2, 1, 1, False, "hip", ("prayer",)),
+    ("kerala-traditional-3bhk", "Traditional: 3-bedroom, hipped roof, prayer room", (45, 60), "S", 4.0, 3, 2, 1, 1, False, "hip", ("prayer",)),
     ("newgen-3bhk-2f-porch", "Contemporary: 3-bedroom, two storey, car porch", (40, 70), "E", 6.0, 3, 3, 0, 2, True, "flat"),
     ("newgen-2bhk-40x60-porch", "Contemporary: 2-bedroom, flat roof, car porch", (40, 60), "S", 4.0, 2, 1, 1, 1, True, "flat"),
     ("compact-1bhk-30x55", "Compact 1-bedroom, single storey", (30, 55), "S", 3.0, 1, 0, 1, 1, False, "flat"),

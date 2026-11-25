@@ -77,54 +77,83 @@ async function loadModels(names: string[]): Promise<Map<string, THREE.Object3D> 
 }
 
 
-/** A family car drawn from a side profile (metallic paint, tinted glass, wheels, lights), fitted into its anchor box. */
+/** A family hatchback drawn in code (no model file needed): a body with rounded shoulders and wheel arches, a narrower
+ *  cabin with pillars and roof, door lines, alloy wheels, lamps, bumpers and white number plates. Metres, front at +z. */
 function carMesh(b: HouseGeometry["boxes"][number]): THREE.Object3D {
-  const L = 4.4, Wd = 1.78;
+  const L = 4.4, Wd = 1.78, cabinW = Wd - 0.26;  // the cabin is narrower than the body, as on a real car
   const shape = (pts: [number, number][]) => new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(z, y)));
   const extrude = (pts: [number, number][], w: number, mat: THREE.Material, bevel = 0) => {  // bevel: rounded edges (m)
-    const g = new THREE.ExtrudeGeometry(shape(pts), { depth: w - 2 * bevel, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel * 0.8, bevelSegments: 3 });
+    const g = new THREE.ExtrudeGeometry(shape(pts), { depth: w - 2 * bevel, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel * 0.8, bevelSegments: 4, curveSegments: 12 });
     g.translate(0, 0, -(w - 2 * bevel) / 2);
     const m = new THREE.Mesh(g, mat);
     m.rotation.y = -Math.PI / 2;  // profile length -> +z (front), extrusion -> across the car
     return m;
   };
-  const paint = new THREE.MeshStandardMaterial({ color: "#c3c8ce", metalness: 0.75, roughness: 0.28 });
-  const glass = new THREE.MeshStandardMaterial({ color: "#1b232b", metalness: 0.4, roughness: 0.08 });
-  const black = new THREE.MeshStandardMaterial({ color: "#151515", roughness: 0.85 });
+  const box = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number, tilt = 0) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.rotation.x = tilt;
+    inner.add(m);
+    return m;
+  };
+  const paint = new THREE.MeshStandardMaterial({ color: "#2e5a8a", metalness: 0.6, roughness: 0.3 });
+  const glass = new THREE.MeshStandardMaterial({ color: "#1d2630", metalness: 0.5, roughness: 0.06 });
+  const black = new THREE.MeshStandardMaterial({ color: "#161616", roughness: 0.85 });
+  const trim = new THREE.MeshStandardMaterial({ color: "#2a2c2e", roughness: 0.6 });
   const chrome = new THREE.MeshStandardMaterial({ color: "#d9dde1", metalness: 0.9, roughness: 0.2 });
+  const alloy = new THREE.MeshStandardMaterial({ color: "#b9bec4", metalness: 0.8, roughness: 0.3 });
+  const plate = new THREE.MeshStandardMaterial({ color: "#f4f4f0", roughness: 0.5 });
   const inner = new THREE.Group();
-  inner.add(extrude([[-2.2, 0.3], [-2.22, 0.62], [-2.12, 0.9], [-1.55, 0.96], [-1.05, 1.38], [0.3, 1.42], [0.98, 0.98], [1.95, 0.84], [2.2, 0.64], [2.18, 0.3]], Wd, paint, 0.07));
-  inner.add(extrude([[-1.6, 0.955], [-1.08, 1.4], [0.34, 1.44], [1.04, 0.97]], Wd + 0.02, glass, 0.02));
-  const pillar = new THREE.Mesh(new THREE.BoxGeometry(Wd + 0.04, 0.42, 0.09), paint);  // between the front and rear side windows
-  pillar.position.set(0, 1.17, -0.28);
-  inner.add(pillar);
-  for (const x of [-(Wd / 2 + 0.07), Wd / 2 + 0.07]) {  // side mirrors
-    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.17), paint);
-    mirror.position.set(x, 1.02, 0.92);
-    inner.add(mirror);
+  // body to the window line, with the wheel arches cut out of its side profile
+  const AX = 1.38, R = 0.43, base = 0.3;
+  const arch = (zc: number): [number, number][] => Array.from({ length: 13 }, (_, i) => {
+    const a = (i / 12) * Math.PI;  // front of the arch to its back, over the top
+    return [zc + R * Math.cos(a), 0.34 + R * Math.sin(a)];
+  });
+  // outline: up the front, back along the top, down the back, then forwards along the bottom, over each wheel (back end first)
+  inner.add(extrude([[2.2, base], [2.23, 0.6], [2.12, 0.8], [1.95, 0.88], [1.05, 0.99], [-1.55, 0.99], [-2.1, 0.93], [-2.24, 0.66], [-2.2, base],
+    ...arch(-AX).reverse(), ...arch(AX).reverse()], Wd, paint, 0.1));
+  // cabin: tinted glass all round, narrower than the body; then the roof, the pillars and a dark trim under the windows
+  inner.add(extrude([[-1.52, 0.98], [-1.04, 1.4], [0.27, 1.45], [1.02, 0.99]], cabinW, glass, 0.04));
+  inner.add(extrude([[-1.1, 1.355], [-1.0, 1.465], [0.3, 1.49], [0.42, 1.375]], cabinW + 0.02, paint, 0.03));
+  const slope = (z0: number, y0: number, z1: number, y1: number, x: number) =>  // a pillar along a sloping glass edge
+    box(0.07, 0.06, Math.hypot(z1 - z0, y1 - y0), paint, x, (y0 + y1) / 2, (z0 + z1) / 2, -Math.atan2(y1 - y0, z1 - z0));
+  for (const s of [-1, 1]) {
+    const x = s * (cabinW / 2 - 0.02);
+    slope(1.02, 0.99, 0.27, 1.45, x);   // A pillar, along the windscreen
+    slope(-1.52, 0.98, -1.04, 1.4, x);  // C pillar, along the rear window
+    box(0.06, 0.44, 0.1, paint, x, 1.19, -0.3);  // B pillar, between the doors
+    box(0.02, 0.035, 2.5, trim, s * (cabinW / 2 + 0.005), 1.0, -0.25);  // window line
+    for (const z of [0.98, -0.3, -1.28]) box(0.004, 0.56, 0.008, black, s * (Wd / 2 + 0.002), 0.67, z);  // door lines
+    for (const z of [0.32, -0.88]) box(0.02, 0.03, 0.14, chrome, s * (Wd / 2 + 0.008), 0.86, z);  // door handles
+    const mirror = box(0.16, 0.1, 0.18, paint, s * (cabinW / 2 + 0.12), 1.04, 0.88);
+    mirror.rotation.y = s * 0.15;
   }
-  const roofPanel = new THREE.Mesh(new THREE.BoxGeometry(Wd - 0.12, 0.03, 1.15), paint);
-  roofPanel.position.set(0, 1.455, -0.35);
-  inner.add(roofPanel);
-  for (const z of [-1.38, 1.38]) for (const x of [-(Wd / 2 - 0.1), Wd / 2 - 0.1]) {
-    const tyre = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 28), black);
-    tyre.rotation.z = Math.PI / 2;
-    tyre.position.set(x, 0.34, z);
-    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.25, 16), chrome);
-    rim.rotation.z = Math.PI / 2;
-    rim.position.set(x * 1.005, 0.34, z);
-    inner.add(tyre, rim);
+  // wheels: tyre, alloy rim with a dark centre and a cap, in the arches
+  for (const z of [-AX, AX]) for (const s of [-1, 1]) {
+    const x = s * (Wd / 2 - 0.13);
+    const wheel = (r: number, w: number, mat: THREE.Material, dx: number, seg = 28) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, seg), mat);
+      m.rotation.z = Math.PI / 2;
+      m.position.set(x + s * dx, 0.34, z);
+      inner.add(m);
+    };
+    wheel(0.335, 0.23, black, 0);
+    wheel(0.225, 0.02, alloy, 0.11);
+    wheel(0.15, 0.022, trim, 0.115, 5);  // five-sided dark centre: reads as spokes from a distance
+    wheel(0.055, 0.03, chrome, 0.125, 12);
   }
-  for (const x of [-0.6, 0.6]) {
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.1, 0.06), new THREE.MeshStandardMaterial({ color: "#f4f6f8", emissive: "#ffffff", emissiveIntensity: 0.4 }));
-    head.position.set(x, 0.72, 2.18);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.06), new THREE.MeshStandardMaterial({ color: "#8b1414", emissive: "#5a0000", emissiveIntensity: 0.6 }));
-    tail.position.set(x, 0.82, -2.2);
-    inner.add(head, tail);
+  // front and back: lamps, grille, bumpers, number plates
+  for (const s of [-1, 1]) {
+    box(0.42, 0.11, 0.06, new THREE.MeshStandardMaterial({ color: "#f4f6f8", emissive: "#ffffff", emissiveIntensity: 0.45 }), s * 0.58, 0.74, 2.17);
+    box(0.4, 0.1, 0.06, new THREE.MeshStandardMaterial({ color: "#8b1414", emissive: "#5a0000", emissiveIntensity: 0.6 }), s * 0.6, 0.84, -2.21);
   }
-  const grille = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.16, 0.05), black);
-  grille.position.set(0, 0.55, 2.2);
-  inner.add(grille);
+  box(0.82, 0.16, 0.05, black, 0, 0.6, 2.21);
+  box(0.82, 0.02, 0.055, chrome, 0, 0.69, 2.215);
+  box(Wd - 0.12, 0.11, 0.09, trim, 0, 0.36, 2.2);
+  box(Wd - 0.12, 0.11, 0.09, trim, 0, 0.36, -2.2);
+  box(0.52, 0.12, 0.02, plate, 0, 0.47, 2.25);
+  box(0.52, 0.12, 0.02, plate, 0, 0.6, -2.255);
   const len = Math.hypot(b.b[0] - b.a[0], b.b[1] - b.a[1]) * MM;
   inner.scale.set(len / Wd, 1, (b.thickness * MM) / L);
   const outer = new THREE.Group();
@@ -506,11 +535,15 @@ const DOWN = new THREE.Vector3(0, -1, 0);
 const floorRay = new THREE.Raycaster();
 const BLOCKING = new Set(["wall", "sill-wall", "glass", "door", "main-door", "frame", "pillar", "compound", "gate", "parapet", "furniture", "car"]);
 
-function shapeFrom(rings: XY[][]): THREE.Shape {
+export function shapeFrom(rings: XY[][]): THREE.Shape {
   // plan (x, y) -> shape (x, y); the mesh is later rotated so plan y becomes -z
   const toV = (r: XY[]) => r.map(([x, y]) => new THREE.Vector2(x * MM, y * MM));
-  const shape = new THREE.Shape(toV(rings[0]));
-  for (const hole of rings.slice(1)) shape.holes.push(new THREE.Path(toV(hole)));
+  const outer = toV(rings[0]);
+  const shape = new THREE.Shape(outer);
+  // each hole runs the other way round: three.js only turns holes when it turns a counter-clockwise outline, so a
+  // parapet's inner ring (same way round as a clockwise footprint) got its faces pointing into the wall, and was unseen
+  const cw = THREE.ShapeUtils.isClockWise(outer);
+  for (const hole of rings.slice(1)) { const h = toV(hole); shape.holes.push(new THREE.Path(THREE.ShapeUtils.isClockWise(h) === cw ? h.reverse() : h)); }
   return shape;
 }
 

@@ -113,7 +113,7 @@ def parse_instruction(text: str, default_units: str = "ft-in") -> AIPlan:
                                   ("store", r"\bstore\s*room\b")) if re.search(pat, t)]
         if extra:
             req.extra_rooms = extra
-            notes.append("with " + ", ".join({"prayer": "a pooja room", "study": "a study", "store": "a store room"}[k] for k in extra))
+            notes.append("with " + ", ".join({"prayer": "a prayer room", "study": "a study", "store": "a store room"}[k] for k in extra))
     m = re.search(r"\b(\d+|one|two|three|four|five|six)\s+(attached\s+)?(?:bath ?rooms?|toilets?|baths?|washrooms?)\b", t)
     if m and _num(m.group(1)) is not None:
         total = _num(m.group(1))

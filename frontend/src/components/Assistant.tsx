@@ -7,7 +7,7 @@ import { PlanThumbnail } from "./PlanDrawing";
 const SUGGESTIONS = [
   "Create a two-bedroom house within these plot boundaries",
   "Give me three alternative layouts",
-  "Make the master bedroom 12 by 12 feet",
+  "Make the main bedroom 12 by 12 feet",
   "Move the kitchen next to the dining",
   "Increase the living room by 2 ft without changing the bedrooms",
   "Keep the staircase near the entrance",
@@ -185,7 +185,7 @@ function ResultView({ r, state, busy, onApprove, onDismiss, onUse, onQuestion }:
       {reqKeys.length > 0 && (
         <div className="tool-chip"><span className="chip info">requirements</span>
           <span className="small">{reqKeys.map((k) => k === "room_requests"
-            ? `extra rooms: ${(r.requirement_updates![k] as { type: string }[]).map((x) => (x.type === "prayer" ? "pooja room" : x.type.replace(/_/g, " "))).join(", ")}`
+            ? `extra rooms: ${(r.requirement_updates![k] as { type: string }[]).map((x) => (x.type === "prayer" ? "prayer room" : x.type.replace(/_/g, " "))).join(", ")}`
             : `${k.replace(/_/g, " ")}: ${JSON.stringify(r.requirement_updates![k])}`).join(" · ")}</span></div>
       )}
       {siteKeys.length > 0 && (

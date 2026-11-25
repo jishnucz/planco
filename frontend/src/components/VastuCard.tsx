@@ -4,7 +4,7 @@ import { vastu, type Dir } from "../vastu";
 
 const DIR_KEY: Record<Dir, Key> = { N: "dN", NE: "dNE", E: "dE", SE: "dSE", S: "dS", SW: "dSW", W: "dW", NW: "dNW", C: "dC" };
 
-/** Where the kitchen, bedrooms, toilets, pooja room, stairs and main door sit, read against common Vastu guidance.
+/** Where the kitchen, bedrooms, toilets, prayer room, stairs and main door sit, read against common Vastu guidance.
  *  Closed by default: optional for families who ask about Vastu, and nothing in the plan is changed. */
 export function VastuCard({ derived, northDeg }: { derived: Derived; northDeg: number }) {
   const [, , t] = useLang();

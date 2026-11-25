@@ -32,6 +32,8 @@ PRESETS = {
     "groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b", "qwen/qwen3.8-27b", "GROQ_API_KEY"),
     "nvidia": ("https://integrate.api.nvidia.com/v1", "nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/nemotron-3.5-super-vl-120b-a12b", "NVIDIA_API_KEY"),
     "huggingface": ("https://router.huggingface.co/v1", "Qwen/Qwen3.6-35B-A3B", "Qwen/Qwen3.6-35B-A3B", "HF_TOKEN"),
+    # one key for many services (OpenAI GPT, Claude, Llama, Mistral...); "auto" picks a model per request, billed at its price
+    "openrouter": ("https://openrouter.ai/api/v1", "openrouter/auto", "openrouter/auto", "OPENROUTER_API_KEY"),
     "openai_compatible": ("", "", "", "KBP_LLM_API_KEY"),
 }
 
@@ -91,6 +93,13 @@ def resolve() -> LLMConfig:
             continue
         return LLMConfig(name, base, key, model, os.environ.get("KBP_VISION_MODEL", vmodel or model))
     return LLMConfig("offline")
+
+
+def anthropic_client():
+    """The Anthropic (Claude) client: the signed-in person's own Claude key inside `using`, else the server's ANTHROPIC_API_KEY."""
+    import anthropic
+    cfg = resolve()
+    return anthropic.Anthropic(api_key=cfg.api_key) if cfg.provider == "anthropic" and cfg.api_key else anthropic.Anthropic()
 
 
 def resolve_chain() -> list[LLMConfig]:

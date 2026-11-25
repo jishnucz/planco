@@ -15,8 +15,9 @@ from cryptography.fernet import Fernet, InvalidToken
 from app import config
 from app.ai.llm import PRESETS, LLMConfig
 
-PROVIDERS = ("gemini", "groq", "nvidia", "huggingface")
-NAMES = {"gemini": "Google Gemini", "groq": "Groq", "nvidia": "NVIDIA", "huggingface": "Hugging Face"}
+PROVIDERS = ("gemini", "groq", "anthropic", "openrouter", "nvidia", "huggingface")
+NAMES = {"gemini": "Google Gemini", "groq": "Groq", "anthropic": "Anthropic Claude", "openrouter": "OpenRouter (OpenAI GPT, Llama and others)",
+         "nvidia": "NVIDIA", "huggingface": "Hugging Face"}
 
 
 def _secret() -> Optional[str]:
@@ -63,6 +64,8 @@ def config_for(stored: Optional[dict], provider: Optional[str] = None) -> Option
     key = unseal(stored[name])
     if not key:
         return None
+    if name == "anthropic":  # Claude through Anthropic's own SDK (app.ai.llm.anthropic_client), not an OpenAI-style address
+        return LLMConfig("anthropic", "", key, config.ANTHROPIC_MODEL, config.ANTHROPIC_MODEL)
     base, model, vmodel, _env = PRESETS[name]
     return LLMConfig(name, base, key, model, vmodel or model)
 

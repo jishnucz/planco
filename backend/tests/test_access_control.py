@@ -79,3 +79,16 @@ def test_a_shared_link_shows_the_plan_but_no_personal_details(world):
     for secret in ("Secret Owner Name", "Secretvillage", "123/45SECRET", "owner@example.com", "Ravi"):
         assert secret not in shared, secret
     assert c.get("/api/shared/" + "x" * len(ids["token"])).status_code == 404
+
+
+def test_every_route_with_a_plan_or_file_id_checks_the_owner(world):
+    """The calls above send empty bodies, so a route that needs a body stops at validation (422) before its owner check.
+    This reads each such route's code instead: it must go through _project (404 unless the plan is the caller's), directly
+    or through the helpers that call it. A new route that forgets the check fails here."""
+    import inspect
+    c, *_ = world
+    owner_checks = ("_project(", "_step(", "_reference(")
+    ids = ("{project_id}", "{artifact_id}")
+    missing = [f"{sorted(r.methods)} {r.path}" for r in c.app.routes if isinstance(r, APIRoute) and any(i in r.path for i in ids)
+               and not any(h in inspect.getsource(r.endpoint) for h in owner_checks)]
+    assert missing == []

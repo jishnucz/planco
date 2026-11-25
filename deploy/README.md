@@ -20,6 +20,12 @@ What the free plans mean for testers:
 - 0.1 CPU and 512 MB: PDF and DXF exports are slower than on your computer.
 - The assistant runs offline (no AI keys on the server, no paid AI calls). "Forgot password" e-mails need the
   `KBP_SMTP_*` settings in Render's *Environment* page.
+- Feedback (account menu) and Contact us (home page) are kept in the database. To have each one e-mailed to you, add in
+  Render's *Environment* page: `KBP_FEEDBACK_TO` (your inbox; it is never shown on any page) and the `KBP_SMTP_*`
+  settings, for example a Gmail address with an app password: `KBP_SMTP_HOST=smtp.gmail.com`, `KBP_SMTP_PORT=587`,
+  `KBP_SMTP_USER`, `KBP_SMTP_PASSWORD` (the 16-letter app password) and `KBP_MAIL_FROM`. The sender's address is set as
+  Reply-To, so pressing Reply answers them. Without these, read the messages with
+  `python -m app.admin feedback` on your computer, with `DATABASE_URL` set to the Neon address.
 
 ## Your own server
 
