@@ -79,12 +79,13 @@ export function AssistantPanel({ projectId, busy, onApplyOps, onUseAlternative, 
       <div className="tab-body" tabIndex={0} role="region" aria-label="Messages">  {/* scrolls: reachable with the keyboard */}
         <div className="chat">
           {entries.length === 0 && intro && <div className="card flat small">{intro}</div>}
+          {entries.length === 0 && provider === "offline" && <div className="notice small" data-testid="ai-offline">{tr("aiOfflineNote")} <a href="#/profile/ai">{tr("aiAddKey")}</a></div>}
           {entries.length === 0 && !intro && (
             <div className="card flat col">
               <h3>Design assistant</h3>
               <p className="small muted">Describe changes in plain language. The assistant turns them into drafting operations;
                 the geometry engine checks every operation before you approve it. Nothing is applied without your approval.</p>
-              {provider && <span className="chip info" style={{ alignSelf: "flex-start" }}>{provider === "offline" ? "Offline parser (no LLM key configured)" : `LLM: ${provider}`}</span>}
+              {provider && provider !== "offline" && <span className="chip info" style={{ alignSelf: "flex-start" }}>{`LLM: ${provider}`}</span>}
             </div>
           )}
           {entries.map((e, idx) => e.role === "user" ? (
@@ -122,7 +123,8 @@ export function AssistantPanel({ projectId, busy, onApplyOps, onUseAlternative, 
           <textarea aria-label="Message the design assistant" rows={2} value={text} placeholder="e.g. Make the kitchen 10 by 10 ft"
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(text); } }} />
-          <div className="row"><span className="tiny muted">{tr("chatHint")}</span><span className="spacer" />
+          <div className="row"><span className="tiny muted">{tr("chatHint")}</span>
+            {provider === "offline" && <a className="tiny" href="#/profile/ai">{tr("aiAddKey")}</a>}<span className="spacer" />
             <VoiceButton onText={(s) => setText((t) => (t ? t + " " : "") + s)} />
             <button className="btn primary sm" disabled={!text.trim() || thinking} onClick={() => void send(text)}>{tr("chatSend")}</button></div>
         </div>

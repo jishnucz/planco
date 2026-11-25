@@ -10,8 +10,11 @@ test("save my own AI key, see it in use, remove it", async ({ page }) => {
   await page.getByLabel(/^Password/).fill("key-owner-pass-1");
   await page.locator("button[type=submit]").click();
   await expect(page.getByTestId("gallery")).toBeVisible({ timeout: 120_000 });
-  await page.goto("/#/profile");
+  // reached from the account menu: the card comes into view with the key box ready to paste into
+  await page.locator(".account .avatar").first().click();
+  await page.getByRole("menuitem", { name: "Your AI key" }).click();
   const card = page.getByTestId("ai-key");
+  await expect(card.getByLabel("Your key")).toBeFocused();
   await expect(card).toContainText("Your AI key (optional)");
   await expect(card).toContainText("sent to the service you choose");
   await card.getByLabel("Service").selectOption("groq");
@@ -24,6 +27,9 @@ test("save my own AI key, see it in use, remove it", async ({ page }) => {
   const token = await page.evaluate(() => localStorage.getItem("kbp.token") ?? sessionStorage.getItem("kbp.token"));
   const health = await (await page.request.get("/api/health", { headers: token ? { Authorization: `Bearer ${token}` } : {} })).json();
   expect(health.ai_provider).toMatch(/^groq/);
+  await page.goto("/#/");  // the dashboard's AI card now names the person's service, not "Offline"
+  await expect(page.getByTestId("ai-card")).toContainText(/groq/i);
+  await page.goto("/#/profile/ai");
   await card.getByRole("button", { name: "Remove" }).click();
   await expect(card).toContainText("Key removed.");
   await expect(card).not.toContainText("…wxyz");

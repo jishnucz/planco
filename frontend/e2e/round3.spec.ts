@@ -47,5 +47,5 @@ test("designs, room panel, services, walk inside, paper size, profile", async ({
   await page.reload();
   await expect(page.getByText("This is the shared demo account")).toBeVisible();
   await expect(page.getByLabel("Phone")).toBeDisabled();
-  await expect(page.getByTestId("ai-settings")).toBeVisible();
+  await expect(page.getByTestId("ai-key")).toBeVisible();
 });

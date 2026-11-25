@@ -1504,10 +1504,20 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
         safe = "".join(ch if ch.isalnum() else "_" for ch in name)[:50] or "project"
         return FileResponse(out, media_type="application/pdf", filename=f"{safe}_site_report.pdf")
 
+    def _my_keys(authorization, database):
+        """The signed-in person's saved AI keys (None for a visitor or a bad token): public pages still answer."""
+        if not authorization:
+            return None
+        try:
+            return current_user(authorization, database).ai_keys
+        except HTTPException:
+            return None
+
     @app.get("/api/ai/status")
-    def ai_status():
+    def ai_status(authorization: Optional[str] = Header(default=None), database: Database = Depends(get_db)):
         from app.ai.llm import resolve
-        cfg = resolve()
+        with ai_using(userkeys.config_for(_my_keys(authorization, database))):  # the person's own key, if they saved one
+            cfg = resolve()
         return {"provider": cfg.provider, "model": cfg.model or None, "vision_model": cfg.vision_model or None,
                 "configured": cfg.provider != "offline",
                 "uses": ["Understanding typed requests (assistant)", "Reading photos/PDFs of sketches and plans"],
@@ -1517,7 +1527,8 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
     def ai_test(user: User = Depends(current_user)):
         """A real round trip to the configured AI service."""
         from app.ai.llm import LLMError, OpenAICompatible, resolve
-        cfg = resolve()
+        with ai_using(userkeys.config_for(user.ai_keys)):  # test the person's own key when they saved one
+            cfg = resolve()
         if cfg.provider == "offline":
             return {"ok": False, "provider": "offline", "message": "No AI key is configured; the offline parser is used."}
         try:
@@ -1596,12 +1607,7 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
     @app.get("/api/health")
     def health(authorization: Optional[str] = Header(default=None), database: Database = Depends(get_db)):
         """What this server can do; for a signed-in person, with their own AI key if they saved one."""
-        mine = None
-        if authorization:
-            try:
-                mine = current_user(authorization, database).ai_keys
-            except HTTPException:
-                pass
+        mine = _my_keys(authorization, database)
         with ai_using(userkeys.config_for(mine)):
             ai, vision = get_provider().name, vision_available()
         with ai_using(userkeys.config_for(mine, "gemini")):

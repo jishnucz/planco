@@ -39,6 +39,7 @@ export function AccountMenu() {
             ))}
           </div>
           <button role="menuitem" className="list-item" onClick={() => { setOpen(false); window.location.hash = "#/profile"; }}>{t("profileSettings")}</button>
+          {!me?.demo && <button role="menuitem" className="list-item" onClick={() => { setOpen(false); window.location.hash = "#/profile/ai"; }}>{t("aiKeyMenu")}</button>}
           <button role="menuitem" className="list-item" onClick={() => { setOpen(false); replayTour(); }}>{t("tourAgain")}</button>
           <button role="menuitem" className="list-item" onClick={() => { setOpen(false); forgetMe(); void signOut(); }}>{t("signOut")}</button>
         </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, downloadMyData, signOut, type AiKeys, type AISettings, type Profile } from "../api";
 import { useLang } from "../i18n";
 import { AccountMenu } from "./AccountMenu";
@@ -174,7 +174,7 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
           }}>{w("devBtn")}</button></div>
         </section>
 
-        <section className="card col" data-testid="ai-settings">
+        {ai?.editable && <section className="card col" data-testid="ai-settings">  {/* the server's own key: only on the computer that runs it */}
           <h2>{w("aiTitle")}</h2>
           <p className="small muted" style={{ margin: 0 }}>{w("aiNote")}</p>
           {ai && <div className="small">{w("nowUsing")} <strong>{ai.provider === "offline" ? w("offline") : `${ai.provider}${ai.model ? ` · ${ai.model}` : ""}`}</strong></div>}
@@ -211,7 +211,7 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
               setAi(await api.saveAiSettings(prov, "", "", "", e.target.checked));
             })} />{w("fallback")}</label>
           </>)}
-        </section>
+        </section>}
 
         {!demo && <YourData />}
       </div>
@@ -254,6 +254,7 @@ const K = {
     "നിങ്ങളുടെ പ്ലാനുകളും സന്ദേശങ്ങളും ഫോട്ടോകളും നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന സേവനത്തിലേക്ക് അയയ്ക്കും. സൗജന്യ കീ ആണെങ്കിൽ ആ സേവനം അവ സ്വന്തം ഉൽപ്പന്നങ്ങൾ മെച്ചപ്പെടുത്താൻ ഉപയോഗിച്ചേക്കാം (Gemini-യുടെ സൗജന്യ പ്ലാനിനെക്കുറിച്ച് Google അങ്ങനെ പറയുന്നു). നിങ്ങളുടെ കീ എൻക്രിപ്റ്റ് ചെയ്ത് സൂക്ഷിക്കും, നിങ്ങളുടെ അഭ്യർത്ഥനകൾക്ക് മാത്രം ഉപയോഗിക്കും, പിന്നീട് ഒരിക്കലും കാണിക്കില്ല."],
   service: ["Service", "സേവനം"],
   key: ["Your key", "നിങ്ങളുടെ കീ"],
+  paste: ["Paste your key here", "നിങ്ങളുടെ കീ ഇവിടെ ഒട്ടിക്കുക"],
   getKey: ["Get a key", "കീ നേടുക"],
   save: ["Save key", "കീ സേവ് ചെയ്യുക"],
   saved: ["Saved. Your AI requests now use this key.", "സേവ് ചെയ്തു. ഇനി നിങ്ങളുടെ AI അഭ്യർത്ഥനകൾ ഈ കീ ഉപയോഗിക്കും."],
@@ -277,7 +278,13 @@ function AiKeyCard({ demo }: { demo: boolean }) {
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; err?: boolean } | null>(null);
+  const card = useRef<HTMLElement>(null);
   useEffect(() => { api.myAi().then(setInfo).catch(() => undefined); }, []);
+  useEffect(() => {  // opened from "Your AI key" (account menu, assistant): bring the card into view, ready to paste
+    if (!info || window.location.hash !== "#/profile/ai") return;
+    card.current?.scrollIntoView({ block: "center" });
+    card.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+  }, [info]);
   const run = async (f: () => Promise<AiKeys>, done: string) => {
     setBusy(true); setNote(null);
     try { setInfo(await f()); setKey(""); setNote({ text: done }); } catch (e) { setNote({ text: (e as Error).message, err: true }); } finally { setBusy(false); }
@@ -285,7 +292,7 @@ function AiKeyCard({ demo }: { demo: boolean }) {
   if (!info) return null;
   const off = demo || !info.can_save;
   return (
-    <section className="card col" id="ai-key" data-testid="ai-key">
+    <section className="card col" id="ai-key" data-testid="ai-key" ref={card}>
       <h2>{K.title[L]}</h2>
       <p className="small muted" style={{ margin: 0 }}>{K.help[L]}</p>
       <p className="small" style={{ margin: 0 }}>{K.privacy[L]}</p>
@@ -307,7 +314,7 @@ function AiKeyCard({ demo }: { demo: boolean }) {
             </select>
           </label>
           <label className="field">{K.key[L]}
-            <input className="input mono" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} />
+            <input className="input mono" type="password" autoComplete="off" spellCheck={false} value={key} placeholder={K.paste[L]} onChange={(e) => setKey(e.target.value)} />
           </label>
           <div className="row" style={{ gap: 8 }}>
             <button className="btn primary" type="submit" disabled={busy || key.trim().length < 10}>{K.save[L]}</button>

@@ -40,6 +40,14 @@ def test_a_saved_key_is_encrypted_never_shown_and_used_only_for_its_owner(env, m
     # the owner's requests use it; another person's do not
     assert c.get("/api/health", headers=a).json()["ai_provider"].startswith("gemini")
     assert c.get("/api/health", headers=a).json()["vision"] is True
+    # the dashboard's AI card and its Test button see the owner's key too (they said "no key" before)
+    assert c.get("/api/ai/status", headers=a).json()["configured"] is True
+    assert c.get("/api/ai/status", headers=b).json()["configured"] is False and c.get("/api/ai/status").json()["configured"] is False
+    pinged = {}
+    from app.ai import llm
+    monkeypatch.setattr(llm.OpenAICompatible, "ping", lambda self: pinged.setdefault("key", self.cfg.api_key) and {"ok": True})
+    assert c.post("/api/ai/test", headers=a).json()["ok"] is True and pinged["key"] == KEY
+    assert c.post("/api/ai/test", headers=b).json()["provider"] == "offline"
     assert c.get("/api/health", headers=b).json()["ai_provider"] == "offline"
     assert c.get("/api/health").json()["ai_provider"] == "offline"
     seen = {}

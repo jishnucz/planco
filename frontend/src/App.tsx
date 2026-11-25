@@ -29,7 +29,7 @@ function AiCard() {
       <div className="row"><strong className="grow">{t("aiService")}</strong>
         <span className={`chip ${st.configured ? "ok" : "warn"}`}>{st.configured ? `${st.provider}${st.model ? ` · ${st.model}` : ""}` : t("aiOffline")}</span></div>
       <div className="tiny muted">{fmt(t("aiUses"), { x: `${st.uses.join("; ")}. ${st.not_ai.join("; ")}` })}</div>
-      {!st.configured && <div className="tiny">{t("aiOfflineHelp")}</div>}
+      {!st.configured && <div className="tiny">{t("aiOfflineHelp")} <a href="#/profile/ai">{t("aiAddKey")}</a></div>}
       <div className="row">
         <button className="btn sm" disabled={busy} onClick={async () => {
           setBusy(true); setTest("");
@@ -191,7 +191,7 @@ function Projects({ onOpen }: { onOpen: (id: string) => void }) {
 }
 
 const projectFromHash = () => (/^#\/p\/(\w+)/.exec(window.location.hash) ?? [])[1] ?? null;
-const pageFromHash = () => (window.location.hash === "#/profile" ? "profile" : window.location.hash.startsWith("#/pictures") ? "pictures"
+const pageFromHash = () => (window.location.hash.startsWith("#/profile") ? "profile" : window.location.hash.startsWith("#/pictures") ? "pictures"
   : window.location.hash === "#/tools" ? "tools" : "home");
 const picturesFromHash = () => (/^#\/pictures\/(\w+)/.exec(window.location.hash) ?? [])[1] ?? null;
 
