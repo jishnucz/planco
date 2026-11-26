@@ -218,7 +218,7 @@ export function Workspace({ projectId, onExit, onOpenProject, onEasy }: { projec
 
   const errorIds = useMemo(() => new Set((data?.analysis.issues ?? []).filter((i) => i.severity === "error").flatMap((i) => i.entity_ids)), [data]);
 
-  if (error) return <div className="center-screen"><div className="card col"><div className="notice err">{error}</div><button className="btn" onClick={onExit}>Back to projects</button></div></div>;
+  if (error) return <div className="center-screen"><div className="card col"><div className="notice err" role="alert">{error}</div><button className="btn" onClick={onExit}>Back to projects</button></div></div>;
   if (!data) return <div className="center-screen"><div className="thinking"><i /><i /><i /> Loading project</div></div>;
 
   const model = data.model;

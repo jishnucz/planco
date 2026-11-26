@@ -52,7 +52,7 @@ export function PresentationBoard({ model, derived, onClose }: { model: Model; d
         </select>
         <button className="btn primary" disabled={!board} onClick={() => save(board, `${name}_presentation.png`)}>{t("downloadBoard")}</button>
       </header>
-      {err && <div className="notice err">{err}</div>}
+      {err && <div className="notice err" role="alert">{err}</div>}
       <div className="board-body">
         <div className="board-sheet">
           {board ? <img src={board} alt={t("presentation")} /> : <div className="center-screen"><div className="thinking"><i /><i /><i /></div><p className="muted small">{t("makingImages")}</p></div>}

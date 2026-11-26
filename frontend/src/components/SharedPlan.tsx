@@ -5,7 +5,7 @@ import type { Derived, Model } from "../types";
 import { formatArea } from "../units";
 import { FLOOR_ML } from "./Gallery";
 import { DEFAULT_LOOK, House3D } from "./House3D";
-import { LangSwitch } from "./Landing";
+import { GuestSettings } from "./Landing";
 import { PlanThumbnail } from "./PlanDrawing";
 
 const W = {
@@ -67,10 +67,10 @@ export function SharedPlan({ token }: { token: string }) {
     <div className="brand legal-page shared-plan">
       <header className="land-nav"><div className="land-nav-in">
         <a className="land-logo" href="#/"><span className="brand-badge" aria-hidden>P</span><span className="land-logo-text">{t("appName")}</span></a>
-        <div className="land-auth"><LangSwitch /></div>
+        <div className="land-auth"><GuestSettings /></div>
       </div></header>
       <main className="shared-main">
-        {err ? <div className="notice err">{err}</div> : !data || !d ? <p className="muted">{w("loading")}</p> : <>
+        {err ? <div className="notice err" role="alert">{err}</div> : !data || !d ? <p className="muted">{w("loading")}</p> : <>
           <h1 className="brand-h2">{data.name}</h1>
           <p className="muted" style={{ margin: 0 }}>{w("shared")}</p>
           <dl className="shared-facts">

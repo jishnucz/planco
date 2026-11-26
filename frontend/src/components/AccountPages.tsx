@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "../api";
 import { useLang } from "../i18n";
-import { LangSwitch } from "./Landing";
+import { GuestSettings } from "./Landing";
 
 const W = {
   forgotTitle: ["Forgot your password?", "പാസ്‌വേഡ് മറന്നോ?"],
@@ -28,7 +28,7 @@ function Frame({ children }: { children: React.ReactNode }) {
     <div className="brand legal-page">
       <header className="land-nav"><div className="land-nav-in">
         <a className="land-logo" href="#/"><span className="brand-badge" aria-hidden>P</span><span className="land-logo-text">{t("appName")}</span></a>
-        <div className="land-auth"><LangSwitch /></div>
+        <div className="land-auth"><GuestSettings /></div>
       </div></header>
       <main className="auth-main account-page">{children}</main>
     </div>
@@ -55,7 +55,7 @@ export function ForgotPage() {
           <label className="field">{w("email")}<input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
           <button className="btn primary brand-cta" disabled={busy} type="submit">{w("send")}</button>
         </>}
-        {err && <div className="notice err">{err}</div>}
+        {err && <div className="notice err" role="alert">{err}</div>}
         <p className="small auth-switch"><a href="#/login">{w("back")}</a></p>
       </form>
     </Frame>
@@ -85,7 +85,7 @@ export function ResetPage({ token }: { token: string }) {
           <label className="field">{w("again")}<input className="input" type="password" required minLength={8} value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" /></label>
           <button className="btn primary brand-cta" disabled={busy} type="submit">{w("save")}</button>
         </>}
-        {err && <div className="notice err">{err}</div>}
+        {err && <div className="notice err" role="alert">{err}</div>}
       </form>
     </Frame>
   );

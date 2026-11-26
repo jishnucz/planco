@@ -52,4 +52,11 @@ test("a visitor changes the language in Settings and sends a message with Contac
   await dialog.getByRole("button", { name: "Send" }).click();
   await expect(dialog).toContainText("Thank you. Your message was sent.");
   await expect(page.locator("body")).not.toContainText("@gmail.com");
+  // the other visitor pages use the same Settings menu, not a loose toggle
+  for (const h of ["#/privacy", "#/forgot", "#/s/not-a-real-link"]) {
+    await page.goto("/" + h);
+    await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
+    await expect(page.locator(".seg[aria-label=Language]")).toHaveCount(0);
+  }
+  await expect(page.getByRole("alert")).toContainText("This link does not work any more");  // errors are announced
 });

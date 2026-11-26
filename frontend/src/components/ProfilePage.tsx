@@ -241,7 +241,7 @@ function YourData() {
           try { await api.deleteAccount(pw); await signOut(); window.location.hash = "#/"; } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
         })()}>{t("deleteNow")}</button>
       </details>
-      {err && <div className="notice err">{err}</div>}
+      {err && <div className="notice err" role="alert">{err}</div>}
     </section>
   );
 }

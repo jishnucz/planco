@@ -47,7 +47,7 @@ function Choose() {
   return (
     <main className="pics-choose">
       <section className="page-hero pics-hero"><h1>{t("picTool")}</h1><p>{t("picToolLead")}</p></section>
-      {err && <div className="notice err">{err}</div>}
+      {err && <div className="notice err" role="alert">{err}</div>}
       <section className="card col">
         <h2>{t("picFromMine")}</h2>
         {rows && !rows.length && <p className="small muted" style={{ margin: 0 }}>{t("picNoPlans")}</p>}
@@ -141,7 +141,7 @@ function Pictures({ projectId }: { projectId: string }) {
     } finally { setAiBusy(null); }
   };
   const save = (url: string, file: string) => { const a = document.createElement("a"); a.href = url; a.download = file; a.click(); };
-  if (!data) return <main className="pics-main">{err ? <div className="notice err">{err}</div> : <div className="thinking"><i /><i /><i /></div>}</main>;
+  if (!data) return <main className="pics-main">{err ? <div className="notice err" role="alert">{err}</div> : <div className="thinking"><i /><i /><i /></div>}</main>;
   return (
     <main className="pics-main">
       <div className="row pics-bar">
@@ -159,7 +159,7 @@ function Pictures({ projectId }: { projectId: string }) {
         <button className="btn" onClick={() => go(`#/p/${projectId}`)}>{t("picOpenPlan")}</button>
         <button className="btn primary" disabled={!sheet} onClick={() => save(sheet, `${name}_brochure.png`)}>{t("picSheet")}</button>
       </div>
-      {err && <div className="notice err">{err}</div>}
+      {err && <div className="notice err" role="alert">{err}</div>}
       {!hasHouse ? <div className="notice">{t("picNoRooms")}</div> : !stills ? (
         <div className="pics-wait"><div className="thinking"><i /><i /><i /></div><p className="small muted">{t("picMaking")}</p></div>
       ) : (

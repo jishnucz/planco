@@ -1,5 +1,5 @@
 import { useLang } from "../i18n";
-import { LangSwitch } from "./Landing";
+import { GuestSettings } from "./Landing";
 
 // Plain-language privacy and terms pages. Every statement describes what the code does (checked against backend/app:
 // PBKDF2 password hashes, plan deletion, the AI services and Google Maps); change them together with the code.
@@ -69,7 +69,7 @@ export function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
       <header className="land-nav">
         <div className="land-nav-in">
           <a className="land-logo" href="#/" aria-label={t("appName")}><span className="brand-badge" aria-hidden>P</span><span className="land-logo-text">{t("appName")}</span></a>
-          <div className="land-auth"><LangSwitch /></div>
+          <div className="land-auth"><GuestSettings /></div>
         </div>
       </header>
       <main className="legal">

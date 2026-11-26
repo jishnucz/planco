@@ -364,7 +364,7 @@ export function AuthPage({ mode, onDone, notice }: { mode: "login" | "register";
             <input className="input" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={login ? "current-password" : "new-password"} /></label>
           {login && <a className="small auth-forgot" href="#/forgot">{w("forgot")}</a>}
           <button className="btn primary brand-cta" disabled={busy} type="submit">{login ? t("signIn") : t("createAccount")}</button>
-          {err && <div className="notice err">{err}</div>}
+          {err && <div className="notice err" role="alert">{err}</div>}
           <p className="small auth-switch">{login ? w("noAccount") : w("haveAccount")}{" "}
             <a href={login ? "#/register" : "#/login"}>{login ? t("createAccount") : t("signIn")}</a></p>
         </form>

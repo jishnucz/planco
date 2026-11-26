@@ -1384,7 +1384,7 @@ export function House3D({ model, derived, look, onSnapshot }: {
           }, (err) => setError(String(err)), { binary: true, onlyVisible: true });
         }}>{t("glb")}</button>}
       </div>
-      {error ? <div className="center-screen"><div className="notice err">{error}</div></div> : <div ref={host} style={{ position: "absolute", inset: 0 }} data-testid="house3d"
+      {error ? <div className="center-screen"><div className="notice err" role="alert">{error}</div></div> : <div ref={host} style={{ position: "absolute", inset: 0 }} data-testid="house3d"
         data-bounds={JSON.stringify(geo.bounds.map((v) => Math.round(v)))} data-walls={geo.extrusions.filter((e) => e.kind === "wall").length}
         data-wall-signature={wallSignature(geo.extrusions.filter((e) => e.kind === "wall").map((e) => e.rings))} />}
       {walk && (
