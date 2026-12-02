@@ -21,6 +21,15 @@ import mimetypes
 import re
 
 LOGIN_TRIES, LOGIN_WINDOW_S = 5, 15 * 60  # wrong passwords allowed per account in the window
+LOGIN_IP_TRIES = 30  # wrong passwords allowed per connection in the window: one password tried on many accounts
+MAX_REQUEST_BYTES = 72 * 1024 * 1024  # the largest real request: 5 site photos of 10 MB, as base64
+
+
+def _forget_quiet(store: dict[str, list[float]], window: float, now: float) -> None:
+    """Drop keys with no recent times, so a flood of made-up emails cannot fill the server's memory."""
+    if len(store) > 20_000:
+        for k in [k for k, v in store.items() if not v or now - v[-1] >= window]:
+            del store[k]
 mimetypes.add_type("font/woff2", ".woff2")  # the interface fonts in frontend/public/fonts (Windows may not know the type)
 mimetypes.add_type("application/manifest+json", ".webmanifest")  # "Add to home screen" on phones
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
@@ -334,6 +343,9 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
         """Browser protections on every answer: no framing by other sites, no type guessing, scripts only from this site."""
+        # shortcut: trusts Content-Length; a chunked upload without one is still read whole (add a streaming cap if abused)
+        if int(request.headers.get("content-length") or 0) > MAX_REQUEST_BYTES:
+            return JSONResponse({"detail": "This upload is too large."}, status_code=413)
         resp = await call_next(request)
         h = resp.headers
         h.setdefault("X-Content-Type-Options", "nosniff")
@@ -401,16 +413,20 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
     wrong: dict[str, list[float]] = {}  # email -> times of recent wrong passwords; in memory, so a restart clears it
 
     @app.post("/api/auth/login")
-    def login(body: Credentials, database: Database = Depends(get_db)):
-        email = body.email.strip().lower()
+    def login(body: Credentials, request: Request, database: Database = Depends(get_db)):
+        email, ip = body.email.strip().lower(), "ip:" + _ip(request)
         now = time.monotonic()
+        _forget_quiet(wrong, LOGIN_WINDOW_S, now)
         recent = [t for t in wrong.get(email, []) if now - t < LOGIN_WINDOW_S]
+        from_ip = [t for t in wrong.get(ip, []) if now - t < LOGIN_WINDOW_S]
         if len(recent) >= LOGIN_TRIES:  # slows password guessing; the account owner waits a few minutes
             raise HTTPException(429, f"Too many wrong passwords for this account. Wait {LOGIN_WINDOW_S // 60} minutes, then try again.")
+        if len(from_ip) >= LOGIN_IP_TRIES:
+            raise HTTPException(429, f"Too many wrong passwords from this connection. Wait {LOGIN_WINDOW_S // 60} minutes, then try again.")
         with database.Session() as s:
             user = s.scalar(select(User).where(User.email == email))
             if user is None or not verify_password(body.password, user.password_hash):
-                wrong[email] = recent + [now]
+                wrong[email], wrong[ip] = recent + [now], from_ip + [now]
                 raise HTTPException(401, "Incorrect email or password.")
             wrong.pop(email, None)
             return _issue(s, user)
@@ -483,6 +499,7 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
 
     def _limited(key: str, per_hour: int) -> bool:
         now = time.monotonic()
+        _forget_quiet(asked, 3600, now)
         recent = [t for t in asked.get(key, []) if now - t < 3600]
         asked[key] = recent + [now]
         return len(recent) >= per_hour

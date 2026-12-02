@@ -22,7 +22,7 @@ def _load_env_file(path: Path) -> None:
 PUBLIC_COPY = os.environ.get("KBP_NO_ENV_FILE") == "1"  # a public server (Render, the showroom): no keys, no settings from the web
 if not PUBLIC_COPY:  # a public copy (showroom) runs without the owner's API keys
     _load_env_file(BASE_DIR / ".env")
-# the owner's plans (father_cp, rough_draw28, ...) live in testing/rundata: use it whenever it is there, so every way of
+# the owner's local plans live in testing/rundata: use it whenever it is there, so every way of
 # starting the app (start.bat, the README command, an editor) opens the same plans; KBP_DATA_DIR still overrides
 _OWNER_DATA = BASE_DIR.parent / "testing" / "rundata"
 DATA_DIR = Path(os.environ.get("KBP_DATA_DIR") or (_OWNER_DATA if (_OWNER_DATA / "app.db").exists() else BASE_DIR / "data"))

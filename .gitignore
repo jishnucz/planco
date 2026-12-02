@@ -34,3 +34,7 @@ frontend/public/models/car.glb
 .neon
 node_modules/
 node_modules/
+
+# database backups hold people's accounts and plans: never commit them
+backups/
+*.json.gz

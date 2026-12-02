@@ -111,3 +111,20 @@ def test_uploads_come_back_after_the_disk_is_wiped_when_kept_in_the_database(tmp
     with db.engine.connect() as conn:
         from sqlalchemy import text
         assert conn.execute(text("select count(*) from stored_files")).scalar() == 0
+
+
+def test_one_connection_cannot_try_a_password_on_many_accounts(c):
+    codes = [c.post("/api/auth/login", json={"email": f"n{i}@example.com", "password": "guess-pass-1"}).status_code for i in range(32)]
+    assert codes[:30] == [401] * 30 and codes[30:] == [429, 429]
+
+
+def test_a_huge_upload_is_refused_before_it_is_read(c):
+    r = c.post("/api/auth/login", content=b"{}", headers={"content-length": str(100 * 1024 * 1024), "content-type": "application/json"})
+    assert r.status_code == 413
+
+
+def test_made_up_emails_do_not_fill_memory():
+    from app.main import _forget_quiet
+    store = {f"e{i}": [0.0] for i in range(20_001)} | {"live": [5000.0]}
+    _forget_quiet(store, 900, 5000.0)
+    assert store == {"live": [5000.0]}

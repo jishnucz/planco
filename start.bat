@@ -19,7 +19,7 @@ if not exist "..\frontend\dist\index.html" (
   call npm run build || goto :failed
   popd
 )
-rem the plans made so far (father_cp, rough_draw28, ...) are in testing\rundata: keep using them when that folder is there
+rem the plans made so far are in testing\rundata: keep using them when that folder is there
 if exist "..\testing\rundata\app.db" set "KBP_DATA_DIR=%~dp0testing\rundata"
 echo Starting PlanCo at http://127.0.0.1:8000  (close this window to stop it)
 start "" cmd /c "timeout /t 5 >nul & start http://127.0.0.1:8000"
