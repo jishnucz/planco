@@ -25,6 +25,28 @@ LOGIN_IP_TRIES = 30  # wrong passwords allowed per connection in the window: one
 MAX_REQUEST_BYTES = 72 * 1024 * 1024  # the largest real request: 5 site photos of 10 MB, as base64
 
 
+class _BodyCap:
+    """Stop reading a request once it passes MAX_REQUEST_BYTES. Render's proxy forwards uploads without Content-Length,
+    so the size is counted as the bytes arrive."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        seen = 0
+
+        async def counted():
+            nonlocal seen
+            msg = await receive()
+            seen += len(msg.get("body", b""))
+            if seen > MAX_REQUEST_BYTES:
+                raise HTTPException(413, "This upload is too large.")  # FastAPI passes HTTPException from body reading through
+            return msg
+        await self.app(scope, counted, send)
+
+
 def _forget_quiet(store: dict[str, list[float]], window: float, now: float) -> None:
     """Drop keys with no recent times, so a flood of made-up emails cannot fill the server's memory."""
     if len(store) > 20_000:
@@ -340,11 +362,12 @@ def create_app(db: Optional[Database] = None) -> FastAPI:
     # a public copy does not publish the API's own documentation (it maps every route for an attacker)
     app = FastAPI(title="PlanCo", version="0.1.0", **({"docs_url": None, "redoc_url": None, "openapi_url": None} if config.PUBLIC_COPY else {}))
 
+    app.add_middleware(_BodyCap)  # first added = innermost: its 413 reaches FastAPI unwrapped
+
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
         """Browser protections on every answer: no framing by other sites, no type guessing, scripts only from this site."""
-        # shortcut: trusts Content-Length; a chunked upload without one is still read whole (add a streaming cap if abused)
-        if int(request.headers.get("content-length") or 0) > MAX_REQUEST_BYTES:
+        if int(request.headers.get("content-length") or 0) > MAX_REQUEST_BYTES:  # refused before reading; _BodyCap counts the rest
             return JSONResponse({"detail": "This upload is too large."}, status_code=413)
         resp = await call_next(request)
         h = resp.headers

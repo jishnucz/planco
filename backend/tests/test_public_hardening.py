@@ -128,3 +128,12 @@ def test_made_up_emails_do_not_fill_memory():
     store = {f"e{i}": [0.0] for i in range(20_001)} | {"live": [5000.0]}
     _forget_quiet(store, 900, 5000.0)
     assert store == {"live": [5000.0]}
+
+
+def test_a_huge_upload_without_a_size_header_is_cut_off(c):
+    def chunks():  # how Render's proxy forwards a body: in pieces, with no Content-Length
+        for _ in range(80):
+            yield b"a" * (1024 * 1024)
+    r = c.post("/api/auth/login", content=chunks(), headers={"content-type": "application/json"})
+    assert r.status_code == 413 and r.json()["detail"] == "This upload is too large."
+    assert c.post("/api/auth/login", json={"email": "x@example.com", "password": "guess-pass-1"}).status_code == 401  # normal requests still work
