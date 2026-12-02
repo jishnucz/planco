@@ -39,6 +39,7 @@ test("a visitor changes the language in Settings and sends a message with Contac
   await page.addInitScript(() => { if (!sessionStorage.getItem("set")) { localStorage.setItem("kbp.lang", "en"); sessionStorage.setItem("set", "1"); } });
   await page.goto("/#/");
   await expect(page.locator(".land-nav .seg")).toHaveCount(0);  // no loose language toggle in the bar
+  await expect(page.getByRole("link", { name: "Source code (AGPL-3.0)" })).toHaveAttribute("href", "https://github.com/jishnucz/planco");
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("menuitemradio", { name: "മലയാളം" }).click();
   await expect(page.getByRole("button", { name: "ക്രമീകരണങ്ങൾ" })).toBeVisible();

@@ -2,6 +2,4 @@
 License: Creative Commons Zero (CC0) http://creativecommons.org/publicdomain/zero/1.0/
 Free for personal, educational and commercial use; credit is appreciated, not required.
 
-car.glb: "Mercedes Benz 560 SEL" (OBJ from a low-poly car pack, downloaded by the project owner on 12 Nov 2026, converted here
-with PlanCo's own materials, no textures). No licence came with it. Before the app is offered to the public, confirm the
-licence with the model's source, or delete car.glb: the app then draws its own car instead.
+The car in the 3D view is drawn in code (frontend/src/components/House3D.tsx); no car model is included in this repository.

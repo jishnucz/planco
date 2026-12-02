@@ -198,7 +198,7 @@ Key design decisions:
 
 ## 3D view
 
-Views: exterior, walk inside, roof off, top, axonometric, front facade; styles: realistic, concept diagram (rooms coloured by use), exploded floors. Furniture, car, water tank and pipes, lights and fans can be switched off; evening lighting and colour schemes are available. Furniture and car models: Kenney Furniture Kit and Car Kit (CC0, `frontend/public/models/LICENSE.txt`), placed automatically per room.
+Views: exterior, walk inside, roof off, top, axonometric, front facade; styles: realistic, concept diagram (rooms coloured by use), exploded floors. Furniture, car, water tank and pipes, lights and fans can be switched off; evening lighting and colour schemes are available. Furniture models: Kenney Furniture Kit (CC0, `frontend/public/models/LICENSE.txt`), placed automatically per room; the car is drawn in code.
 
 ## Site works
 
@@ -232,7 +232,7 @@ cd backend && .venv/Scripts/python scripts/kerala_case_matrix.py      # 13 reali
 
 ## Credits and licences
 
-- **PlanCo's code, drawings and pictures** are the work of the PlanCo authors. All rights reserved: no licence to copy or reuse them is given unless a `LICENSE` file in this repository says otherwise.
+- **PlanCo's code, drawings and pictures:** Copyright (C) 2026 Jishnu M. Licensed under the [GNU Affero General Public License v3.0](LICENSE): you may use, change and share PlanCo, and if you run a changed copy for other people (for example as a website), you must offer them its source code under the same licence. The third-party items below keep their own licences.
 - **3D furniture:** Kenney Furniture Kit (CC0). **Textures:** Poly Haven (CC0). The car is drawn in code. **Photos on the home page:** Unsplash (Unsplash License), credited in `frontend/public/home/credits.json`. **Fonts:** Inter, Noto Sans Malayalam and JetBrains Mono (SIL Open Font License 1.1).
 - **Room-size guide:** typical sizes learned from ResPlan, *A Large-Scale Vector-Graph Dataset of 17,000 Residential Floor Plans* (Abouagour and Garyfallidis, 2025), [github.com/m-agour/ResPlan](https://github.com/m-agour/ResPlan), data under CC BY 4.0. Only the fitted numbers are used; no plans from the dataset are included.
 - **Libraries:** MIT, BSD and Apache licensed, plus IfcOpenShell and psycopg (LGPL-3.0), used unmodified as libraries.

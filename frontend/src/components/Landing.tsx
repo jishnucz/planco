@@ -32,7 +32,7 @@ const W = {
   draftChange: ["Ask and wait", "ചോദിച്ച് കാത്തിരിക്കണം"], readyChange: ["Not offered", "സാധ്യമല്ല"], appChange: ["Yes, by drawing", "ഉണ്ട്, വരച്ച്"], usChange: ["Yes, by tapping or typing", "ഉണ്ട്, തൊട്ടോ ടൈപ്പ് ചെയ്തോ"],
   whyNote: ["Typical prices from public listings of Indian designers and plan sellers, November 2026. They vary by place and scope.", "ഇന്ത്യയിലെ ഡിസൈനർമാരുടെയും പ്ലാൻ വിൽപ്പനക്കാരുടെയും പൊതു ലിസ്റ്റിംഗുകളിലെ സാധാരണ നിരക്കുകൾ, നവംബർ 2026. സ്ഥലവും ജോലിയും അനുസരിച്ച് മാറും."],
   fName: ["Name", "പേര്"], fEmail: ["Email", "ഇമെയിൽ"], fPassword: ["Password", "പാസ്‌വേഡ്"], fMin8: [" (at least 8 characters)", " (കുറഞ്ഞത് 8 അക്ഷരങ്ങൾ)"],
-  privacy: ["Privacy", "സ്വകാര്യത"], terms: ["Terms of use", "ഉപയോഗ നിബന്ധനകൾ"],
+  privacy: ["Privacy", "സ്വകാര്യത"], terms: ["Terms of use", "ഉപയോഗ നിബന്ധനകൾ"], source: ["Source code (AGPL-3.0)", "സോഴ്സ് കോഡ് (AGPL-3.0)"],
   flowTitle: ["From a sketch to a drawing set", "സ്കെച്ചിൽ നിന്ന് ഡ്രോയിംഗിലേക്ക്"],
   flow1: ["1. Your sketch or measurements", "1. നിങ്ങളുടെ സ്കെച്ച് അല്ലെങ്കിൽ അളവുകൾ"],
   flow1t: ["Photograph a paper sketch, upload a PDF or DXF, or type the plot size. The AI reads the sizes; you check every value.", "പേപ്പർ സ്കെച്ചിന്റെ ഫോട്ടോ എടുക്കുക, PDF / DXF അപ്‌ലോഡ് ചെയ്യുക, അല്ലെങ്കിൽ പ്ലോട്ടിന്റെ അളവ് ടൈപ്പ് ചെയ്യുക. AI അളവുകൾ വായിക്കുന്നു; ഓരോ മൂല്യവും നിങ്ങൾ പരിശോധിക്കുന്നു."],
@@ -315,6 +315,7 @@ export function Landing() {
           <div className="col small" style={{ gap: 6 }}>
             <a href="#/login">{t("signIn")}</a><a href="#/register">{t("createAccount")}</a>
             <a href="#/privacy">{w("privacy")}</a><a href="#/terms">{w("terms")}</a>
+            <a href="https://github.com/jishnucz/planco" target="_blank" rel="noopener noreferrer">{w("source")}</a>
             <button className="link-btn" onClick={() => setContact(true)}>{t("contactUs")}</button>
           </div>
           <span className="tiny land-credits">{t("heroCredit")}</span>
